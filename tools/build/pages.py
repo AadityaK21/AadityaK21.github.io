@@ -1,7 +1,7 @@
 from common import *
 from visuals import SEXTANT_TERM, NANOSERVE_BARS, COMPANYHUB_MOCK
 
-ORDER = ["sextant", "nanoserve", "legal-audio", "st-bemd", "company-hub"]
+ORDER = ["nanoserve", "sextant", "legal-audio", "company-hub", "st-bemd"]
 NAMES = {"sextant": "Sextant", "nanoserve": "nanoserve", "legal-audio": "Legal audio to notes",
          "st-bemd": "ST-BEMD", "company-hub": "Company Hub"}
 

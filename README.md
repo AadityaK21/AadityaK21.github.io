@@ -8,7 +8,7 @@ Plain HTML, CSS and JavaScript. No build step and no framework: edit a file, com
 
 | Path | What it is |
 |---|---|
-| `index.html` | Home page: hero, selected work, research, recognition, about, contact |
+| `index.html` | Home page: hero with an at-a-glance list, Now (current work), Experience (finished), selected work, notes, recognition, about, contact |
 | `work/<project>/index.html` | One case study per project (sextant, nanoserve, legal-audio, st-bemd, company-hub) |
 | `404.html` | Not-found page |
 | `assets/css/site.css` | All styles. Colours, fonts and spacing are tokens at the top of the file |

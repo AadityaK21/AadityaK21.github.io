@@ -6,7 +6,7 @@ LINKEDIN = "https://www.linkedin.com/in/aaditya-kumawat-9588012b2/"
 CODEFORCES = "https://codeforces.com/profile/codeleon"
 ORCID = "https://orcid.org/0009-0001-2877-2219"
 CV = "/assets/Aaditya_Kumawat_CV.pdf"
-VERSION = "6"
+VERSION = "7"
 
 ARROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 DOWN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9.5M4.2 7.8 8 11.6l3.8-3.8M3 14.2h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -57,9 +57,9 @@ def header(home=False):
     return f"""<header class="site-header wrap" id="top">
   <a class="logo" href="/" aria-label="Aaditya Kumawat, home">ak<span class="logo-dot"></span></a>
   <nav class="nav" aria-label="Main">
+    <a href="{pre}#now">Now</a>
+    <a href="{pre}#experience">Experience</a>
     <a href="{pre}#work">Work</a>
-    <a href="{pre}#research">Research</a>
-    <a href="/notes/">Notes</a>
     <a href="{pre}#about">About</a>
     <a href="{pre}#contact">Contact</a>
   </nav>
@@ -75,7 +75,7 @@ def footer():
     return f"""<footer class="site-footer wrap">
   <span>&copy; <span data-year>2026</span> Aaditya Kumawat</span>
   <span>New Delhi, <span class="num" data-clock data-short>IST</span></span>
-  <span><a href="{GITHUB}">GitHub</a> &nbsp; <a href="{LINKEDIN}">LinkedIn</a> &nbsp; <a href="#top">Back to top</a></span>
+  <span><a href="/notes/">Notes</a> &nbsp; <a href="{GITHUB}">GitHub</a> &nbsp; <a href="{LINKEDIN}">LinkedIn</a> &nbsp; <a href="#top">Back to top</a></span>
 </footer>
 <script src="/assets/js/site.js?v={VERSION}" defer></script>
 </body>
