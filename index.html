@@ -13,29 +13,30 @@
 <meta property="og:title" content="Aaditya Kumawat: ML systems, built from scratch and checked">
 <meta property="og:description" content="Aaditya Kumawat is a third-year engineering student at IIT Delhi and a research intern at Aalborg University. He builds ML systems from scratch, including an LLM inference server and an LSM storage engine, and works on LLM post-training and meeting speech.">
 <meta property="og:url" content="https://aadityakumawat.me/">
-<meta property="og:image" content="https://aadityakumawat.me/og.png">
+<meta property="og:image" content="https://aadityakumawat.me/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Aaditya Kumawat: ML systems, built from scratch and checked">
 <meta name="twitter:description" content="Aaditya Kumawat is a third-year engineering student at IIT Delhi and a research intern at Aalborg University. He builds ML systems from scratch, including an LLM inference server and an LSM storage engine, and works on LLM post-training and meeting speech.">
-<meta name="twitter:image" content="https://aadityakumawat.me/og.png">
+<meta name="twitter:image" content="https://aadityakumawat.me/og.jpg">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/atom+xml" title="Notes by Aaditya Kumawat" href="/notes/feed.xml">
-<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=9">
+<link rel="preload" href="/assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(sessionStorage.getItem("seen"))document.documentElement.classList.add("seen")}catch(e){}</script>
+<link rel="stylesheet" href="/assets/css/site.css?v=11">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Aaditya Kumawat", "url": "https://aadityakumawat.me/", "email": "mailto:aaditya@aadityakumawat.me", "jobTitle": "B.Tech student, Production and Industrial Engineering", "affiliation": {"@type": "CollegeOrUniversity", "name": "Indian Institute of Technology Delhi"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "Indian Institute of Technology Delhi"}, "sameAs": ["https://github.com/AadityaK21", "https://www.linkedin.com/in/aaditya-kumawat-9588012b2/", "https://codeforces.com/profile/codeleon", "https://orcid.org/0009-0001-2877-2219"], "knowsAbout": ["Machine learning systems", "LLM inference", "Reinforcement learning for LLMs", "Speech recognition and diarization", "Signal processing", "Storage engines", "C++", "Python"]}</script>
 </head>
-<body>
+<body class="home">
 <a class="skip" href="#main">Skip to content</a>
+<canvas class="liquid" aria-hidden="true"></canvas>
 <header class="site-header">
   <a class="logo" href="/" aria-label="Aaditya Kumawat, home">Aaditya Kumawat</a>
   <nav class="nav" aria-label="Main"><a href="#work">Work</a><a href="#now">Now</a><a href="#experience">Experience</a><a href="#notes">Notes</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
   <div class="header-actions">
-    <button class="lights" type="button" data-theme-toggle aria-label="Lights on: switch to the paper theme"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 14.2V9.6a7 7 0 0 1 14 0v2.6"/><path d="M6.5 16.6V9.7a3.5 3.5 0 0 1 7 0v6.6"/><path d="M10 10v7.4"/></g></svg><span>Lights on</span></button>
+    <button class="lights" type="button" data-theme-toggle aria-label="Lights on: switch to the white theme"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 14.2V9.6a7 7 0 0 1 14 0v2.6"/><path d="M6.5 16.6V9.7a3.5 3.5 0 0 1 7 0v6.6"/><path d="M10 10v7.4"/></g></svg><span>Lights on</span></button>
     <a class="btn btn-sm header-cv" href="/assets/Aaditya_Kumawat_CV.pdf" download>Download CV</a>
     <button class="icon-btn menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6.5h16M2 13.5h16" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
   </div>
@@ -43,115 +44,109 @@
 <nav class="menu" id="menu" popover aria-label="Menu"><a href="#work">Work</a><a href="#now">Now</a><a href="#experience">Experience</a><a href="#notes">Notes</a><a href="#about">About</a><a href="#contact">Contact</a><a href="/assets/Aaditya_Kumawat_CV.pdf" download>Download CV</a></nav>
 
 <main id="main">
-  <section class="hero" aria-label="Introduction">
-    <div class="hero-text">
-      <h1 class="name" aria-label="Aaditya Kumawat"><span aria-hidden="true">Aaditya</span> <span aria-hidden="true">Kumawat</span></h1>
-      <p class="hero-lede">I build machine learning systems from scratch, then check every number until it holds up.</p>
-      <p class="hero-sub">Third-year engineering student at IIT Delhi and research intern at Aalborg University. Looking for an ML, software or research internship for <b>summer 2027</b>.</p>
-      <p class="actions">
-        <a class="btn" href="#work">See my work</a>
-        <a class="btn btn-line" href="mailto:aaditya@aadityakumawat.me">Email me</a>
-        <a class="link" href="/assets/Aaditya_Kumawat_CV.pdf" download>Download CV</a>
-      </p>
+  <section class="hero" data-stage="print" aria-label="Introduction">
+    <div class="pad" data-hold></div>
+    <div class="hero-in wrap">
+      <h1 class="name" aria-label="Aaditya Kumawat"><span aria-hidden="true"><span class="w"><span class="l" style="--i:0">A</span><span class="l" style="--i:1">a</span><span class="l" style="--i:2">d</span><span class="l" style="--i:3">i</span><span class="l" style="--i:4">t</span><span class="l" style="--i:5">y</span><span class="l" style="--i:6">a</span></span> <span class="w"><span class="l" style="--i:7">K</span><span class="l" style="--i:8">u</span><span class="l" style="--i:9">m</span><span class="l" style="--i:10">a</span><span class="l" style="--i:11">w</span><span class="l" style="--i:12">a</span><span class="l" style="--i:13">t</span></span></span></h1>
+      <div class="hero-row">
+        <p class="hero-lede">I build machine learning systems from scratch, then check every number until it holds up.</p>
+        <div>
+          <p class="hero-sub">Third-year engineering student at IIT Delhi and research intern at Aalborg University. Looking for an ML, software or research internship for <b>summer 2027</b>.</p>
+          <p class="actions">
+            <a class="btn" href="#work">See my work</a>
+            <a class="btn btn-line" href="mailto:aaditya@aadityakumawat.me">Email me</a>
+            <a class="link" href="/assets/Aaditya_Kumawat_CV.pdf" download>Download CV</a>
+          </p>
+        </div>
+      </div>
     </div>
-    <figure class="hero-fig">
-      <div class="slot " data-form="print" role="img" aria-label="A thumbprint drawn from thousands of ink strokes"></div>
-      <noscript><img src="/assets/img/print.svg" width="540" height="680" alt="A thumbprint"></noscript>
-      <figcaption data-angle>Not a real thumb: grown from an equation. Hold it to switch the lights.</figcaption>
-    </figure>
+    <p class="caption hero-note">This fingerprint didn&rsquo;t exist until you opened the page. Reload and it grows another. Press and hold it to switch the lights.</p>
   </section>
 
-  <section class="ink" id="work" data-ink aria-labelledby="work-title">
-    <div class="work-top wrap">
-      <div>
-        <h2 class="title" id="work-title">Work</h2>
-        <p class="say">The strokes that drew that thumbprint now redraw how each project works. <button class="ask" type="button" popovertarget="slip-nano-throughput">Press any number</button> to see where it came from.</p>
+  <section class="statement" data-stage="macro" aria-label="What I build">
+    <div class="statement-in wrap">
+      <p data-lit>Most of what I build sits where machine learning meets systems: an inference server, a storage engine, reinforcement learning for small models, speech pipelines.</p>
+    </div>
+  </section>
+
+  <section class="work" id="work" aria-labelledby="work-title">
+    <div class="work-top" data-stage="calm">
+      <div class="wrap">
+        <div class="work-head">
+          <h2 class="title" id="work-title" data-letters>Work</h2>
+          <p class="say">The liquid that made the fingerprint takes the shape of how each project works. <button class="ask" type="button" popovertarget="slip-nano-throughput">Press any number</button> to see where it came from.</p>
+        </div>
+        <ul class="index"><li><a href="#p-nanoserve" data-show="nanoserve"><b data-letters>nanoserve</b><span>An LLM inference server</span></a></li><li><a href="#p-sextant" data-show="sextant"><b data-letters>Sextant</b><span>A data platform that can prove its values</span></a></li><li><a href="#p-legal-audio" data-show="legal"><b data-letters>Legal audio to notes</b><span>Court recordings into notes</span></a></li><li><a href="#p-company-hub" data-show="hub"><b data-letters>Company Hub</b><span>A live interview-prep site</span></a></li><li><a href="#p-st-bemd" data-show="stbemd"><b data-letters>ST-BEMD</b><span>Splitting images along their ridges</span></a></li></ul>
       </div>
-      <ul class="overview"><li><a href="#p-nanoserve"><b>nanoserve</b><span>An LLM inference server</span></a></li><li><a href="#p-sextant"><b>Sextant</b><span>A data platform that can prove its values</span></a></li><li><a href="#p-legal-audio"><b>Legal audio to notes</b><span>Court recordings into notes</span></a></li><li><a href="#p-company-hub"><b>Company Hub</b><span>A live interview-prep site</span></a></li><li><a href="#p-st-bemd"><b>ST-BEMD</b><span>Splitting images along their ridges</span></a></li></ul>
     </div>
 
-    <article class="chapter chapter-r" id="p-nanoserve" data-pin aria-labelledby="t-nanoserve">
+    <article class="chapter chapter-r" id="p-nanoserve" data-stage="nanoserve" data-side="r" aria-labelledby="t-nanoserve">
       <div class="chapter-in">
         <div class="chapter-text">
-          <h3 class="chapter-title" id="t-nanoserve"><a href="/work/nanoserve/" style="view-transition-name: vt-nanoserve">nanoserve</a></h3>
+          <h3 class="chapter-title" id="t-nanoserve"><a href="/work/nanoserve/" style="view-transition-name: vt-nanoserve" data-letters>nanoserve</a></h3>
           <p class="chapter-kind">LLM inference server. PyTorch, Triton, CUDA. June to July 2026.</p>
           <p class="chapter-lede">An inference server for language models, written from scratch with no vLLM or TGI underneath. It answers many people at once on one laptop GPU by never leaving a finished slot empty.</p>
           <div class="stats"><button class="stat" type="button" popovertarget="slip-nano-throughput"><span class="stat-v"><span>1.65&times;</span></span> <span class="stat-l">the tokens per second of static batching</span></button><button class="stat" type="button" popovertarget="slip-nano-ttft"><span class="stat-v"><span>12&times;</span></span> <span class="stat-l">shorter wait for the slowest 1% of first tokens</span></button><button class="stat" type="button" popovertarget="slip-nano-tests"><span class="stat-v"><span>92</span></span> <span class="stat-l">tests</span></button></div>
           <p class="actions"><a class="btn" href="/work/nanoserve/">Read the case study</a><a class="link" href="https://github.com/AadityaK21/nanoserve">Code</a></p>
         </div>
-        <figure class="chapter-fig">
-          <div class="slot " data-form="nanoserve" role="img" aria-label="Twelve horizontal lanes. The top six, static batching, have long idle gaps. The bottom six, nanoserve, are always full."></div>
-          <figcaption>One queue of requests, six slots each. <b>Top:</b> static batching, where finished slots <i>wait</i> for the slowest request. <b>Bottom:</b> nanoserve refills a slot the moment it frees up. A simulation, not a benchmark.</figcaption>
-        </figure>
+        <p class="caption">One queue of requests, six slots each. <b>Far side:</b> static batching, where finished slots <i>wait, glowing,</i> for the slowest request. <b>Near side:</b> nanoserve refills a slot the moment it frees up. A simulation, not a benchmark.</p>
       </div>
     </article>
-    <article class="chapter chapter-l" id="p-sextant" data-pin aria-labelledby="t-sextant">
+    <article class="chapter chapter-l" id="p-sextant" data-stage="sextant" data-side="l" aria-labelledby="t-sextant">
       <div class="chapter-in">
         <div class="chapter-text">
-          <h3 class="chapter-title" id="t-sextant"><a href="/work/sextant/" style="view-transition-name: vt-sextant">Sextant</a></h3>
+          <h3 class="chapter-title" id="t-sextant"><a href="/work/sextant/" style="view-transition-name: vt-sextant" data-letters>Sextant</a></h3>
           <p class="chapter-kind">Ontology and lineage platform. C++20, React, TypeScript. June to August 2026.</p>
           <p class="chapter-lede">A mini-Foundry for ships and ports. It merges messy records from three public sources into real entities, and can trace any stored value back to the row it came from. Underneath is a storage engine I also wrote.</p>
           <div class="stats"><button class="stat" type="button" popovertarget="slip-sex-lineage"><span class="stat-v"><span>100%</span></span> <span class="stat-l">of 4,201 values replay from their source</span></button><button class="stat" type="button" popovertarget="slip-sex-writes"><span class="stat-v"><span>1.53M</span></span> <span class="stat-l">batched writes per second</span></button><button class="stat" type="button" popovertarget="slip-sex-f1"><span class="stat-v"><span>0.991</span></span> <span class="stat-l">F1 on merging duplicates</span></button></div>
           <p class="actions"><a class="btn" href="/work/sextant/">Read the case study</a><a class="link" href="https://github.com/AadityaK21/sextant">Code</a></p>
         </div>
-        <figure class="chapter-fig">
-          <div class="slot " data-form="sextant" role="img" aria-label="Lines run from three groups of source records on the left to merged entities on the right. One path at a time is highlighted."></div>
-          <figcaption>1,451 source records on the left, 1,187 entities on the right, at about one line per seven. The <i>marked path</i> is one entity being traced back to the rows that made it.</figcaption>
-        </figure>
+        <p class="caption">Records from three sources run in on the left and come out merged on the right. 38 strands stand in for 1,451 records. The <i>glowing path</i> is one entity being traced back to the rows that made it.</p>
       </div>
     </article>
-    <article class="chapter chapter-r" id="p-legal-audio" data-pin aria-labelledby="t-legal-audio">
+    <article class="chapter chapter-r" id="p-legal-audio" data-stage="legal" data-side="r" aria-labelledby="t-legal-audio">
       <div class="chapter-in">
         <div class="chapter-text">
-          <h3 class="chapter-title" id="t-legal-audio"><a href="/work/legal-audio/" style="view-transition-name: vt-legal-audio">Legal audio to notes</a></h3>
+          <h3 class="chapter-title" id="t-legal-audio"><a href="/work/legal-audio/" style="view-transition-name: vt-legal-audio" data-letters>Legal audio to notes</a></h3>
           <p class="chapter-kind">Legal AI research, HEC Lausanne. Whisper, pyannote, local LLMs. May to July 2026.</p>
           <p class="chapter-lede">Turns court recordings into notes without anything leaving the machine. In one mode the language model can only point at sentences, never write them, so it has no way to make something up.</p>
           <div class="stats"><button class="stat" type="button" popovertarget="slip-leg-wer"><span class="stat-v"><span>6.9%</span></span> <span class="stat-l">word error rate</span></button><button class="stat" type="button" popovertarget="slip-leg-der"><span class="stat-v"><span>7.9%</span></span> <span class="stat-l">diarization error rate</span></button><button class="stat" type="button" popovertarget="slip-leg-verbatim"><span class="stat-v"><span>100%</span></span> <span class="stat-l">word for word in that mode</span></button></div>
           <p class="actions"><a class="btn" href="/work/legal-audio/">Read the case study</a></p>
         </div>
-        <figure class="chapter-fig">
-          <div class="slot " data-form="legal" role="img" aria-label="A page of transcript drawn as rows of dashes. Five rows lift off the page."></div>
-          <figcaption>A transcript, one sentence per row. The model returns only row numbers. The <i>picked rows</i> are copied into the notes word for word.</figcaption>
-        </figure>
+        <p class="caption">A transcript, one sentence per row. The model returns only row numbers. The <i>picked rows</i> rise and are copied into the notes word for word.</p>
       </div>
     </article>
-    <article class="chapter chapter-l" id="p-company-hub" data-pin aria-labelledby="t-company-hub">
+    <article class="chapter chapter-l" id="p-company-hub" data-stage="hub" data-side="l" aria-labelledby="t-company-hub">
       <div class="chapter-in">
         <div class="chapter-text">
-          <h3 class="chapter-title" id="t-company-hub"><a href="/work/company-hub/" style="view-transition-name: vt-company-hub">Company Hub</a></h3>
+          <h3 class="chapter-title" id="t-company-hub"><a href="/work/company-hub/" style="view-transition-name: vt-company-hub" data-letters>Company Hub</a></h3>
           <p class="chapter-kind">Live product at companyhub.fun. Next.js, TypeScript, PostgreSQL. June 2026 to now.</p>
           <p class="chapter-lede">Shows which LeetCode questions each company really asks, and how often. I built it, I run it, and I fixed the failures that only show up once real people arrive.</p>
           <div class="stats"><button class="stat" type="button" popovertarget="slip-hub-questions"><span class="stat-v"><span>3,493</span></span> <span class="stat-l">questions</span></button><button class="stat" type="button" popovertarget="slip-hub-companies"><span class="stat-v"><span>669</span></span> <span class="stat-l">companies</span></button><button class="stat" type="button" popovertarget="slip-hub-languages"><span class="stat-v"><span>9</span></span> <span class="stat-l">languages in the editor</span></button></div>
           <p class="actions"><a class="btn" href="/work/company-hub/">Read the case study</a><a class="link" href="https://companyhub.fun">Visit companyhub.fun</a><a class="link" href="https://github.com/AadityaK21/leetcode-company-hub">Code</a></p>
         </div>
-        <figure class="chapter-fig">
-          <div class="slot " data-form="hub" role="img" aria-label="A slowly turning field of 669 piles. Five are very tall, most are nearly flat."></div>
-          <figcaption>Every company on the site, piles to scale. The five tallest hold almost half of all listings, and 213 companies have just one. <i>Marked:</i> the share rated hard.</figcaption>
-        </figure>
+        <p class="caption">One spike for each of the 669 companies, to scale. The five tallest hold almost half of all listings, and 213 companies have just one. <i>Glowing tips:</i> more than one question in six is rated hard.</p>
       </div>
     </article>
-    <article class="chapter chapter-r" id="p-st-bemd" data-pin aria-labelledby="t-st-bemd">
+    <article class="chapter chapter-r" id="p-st-bemd" data-stage="stbemd" data-side="r" aria-labelledby="t-st-bemd">
       <div class="chapter-in">
         <div class="chapter-text">
-          <h3 class="chapter-title" id="t-st-bemd"><a href="/work/st-bemd/" style="view-transition-name: vt-st-bemd">ST-BEMD</a></h3>
+          <h3 class="chapter-title" id="t-st-bemd"><a href="/work/st-bemd/" style="view-transition-name: vt-st-bemd" data-letters>ST-BEMD</a></h3>
           <p class="chapter-kind">Signal processing research. Python, NumPy, SciPy. May to July 2026.</p>
           <p class="chapter-lede">Splits images like fingerprints into layers by following the ridges instead of treating every direction alike. Then I tested the test, and found it gave its best score for doing nothing.</p>
           <div class="stats"><button class="stat" type="button" popovertarget="slip-emd-noise"><span class="stat-v"><span>3.3&deg;</span></span> <span class="stat-l">closer than the standard method in heavy noise</span></button><button class="stat" type="button" popovertarget="slip-emd-ablation"><span class="stat-v"><span>78%</span></span> <span class="stat-l">of the clean-data gain wasn&rsquo;t from the new idea</span></button><button class="stat" type="button" popovertarget="slip-emd-baselines"><span class="stat-v"><span>4</span></span> <span class="stat-l">baselines, written from scratch</span></button></div>
           <p class="actions"><a class="btn" href="/work/st-bemd/">Read the case study</a><a class="link" href="https://github.com/AadityaK21/stbemd-signal-processing">Code</a></p>
         </div>
-        <figure class="chapter-fig">
-          <div class="slot " data-form="stbemd" role="img" aria-label="A thumbprint separating into three stacked layers: fine ridges, broader rings and a smooth surface."></div>
-          <figcaption>One print split into layers, finest at the top, slowest trend at the bottom. The <i>ellipses</i> are the averaging window, which stretches along the ridge.</figcaption>
-        </figure>
+        <p class="caption">What the method pulls out of a print: fine ridges, then broader rings, then the slow trend. The <i>glowing ellipse</i> is the averaging window, which stretches along the ridge.</p>
       </div>
     </article>
   </section>
 
-  <section class="section" id="now" aria-labelledby="now-title">
-    <div class="wrap now">
-      <div class="now-main">
-        <h2 class="title" id="now-title">Now</h2>
-        <div class="now-lead">
+  <section class="now" id="now" aria-labelledby="now-title">
+    <div class="now-top" data-stage="speech" data-side="r">
+      <div class="wrap">
+        <div class="now-main">
+          <h2 class="title" id="now-title" data-letters>Now</h2>
           <h3>Who said that?</h3>
           <p class="when">Research intern (remote), Audio Analysis Lab, Aalborg University, with Jesper Rindom Jensen. Since October 2026.</p>
           <p class="big">When people in a meeting talk over each other, the usual way of assigning words to speakers gives <button class="ask" type="button" popovertarget="slip-aal-overlap">43 to 47%</button> of the overlapped words to the wrong person.</p>
@@ -159,13 +154,10 @@
           <p><b>Next:</b> recover the quieter talker before recognition, and give words to speakers from the audio rather than from timestamps.</p>
           <p class="by">pyannote, Whisper, NeMo Sortformer, MeetEval</p>
         </div>
+        <p class="caption">Four people in one meeting, one row each. <i>Glowing:</i> two of them talking at once. An illustration, not a recording.</p>
       </div>
-      <figure class="now-fig">
-        <div class="slot " data-form="speech" role="img" aria-label="Four rows of speech waveforms, one per speaker, marked where two people talk at once"></div>
-        <figcaption>Four people in one meeting. <i>Marked:</i> two of them talking at once. An illustration, not a recording.</figcaption>
-      </figure>
     </div>
-    <div class="wrap entries">
+    <div class="wrap entries" data-stage="calm">
       <article class="entry">
         <div class="entry-head">
           <h3>GRPO advantage benchmark</h3>
@@ -197,8 +189,7 @@
 
   <section class="section" id="experience" aria-labelledby="exp-title">
     <div class="wrap">
-      <h2 class="title" id="exp-title">Experience</h2>
-      <div class="slot slot-rule" data-form="rule" aria-hidden="true"></div>
+      <h2 class="title" id="exp-title" data-letters>Experience</h2>
       <div class="entries">
       <article class="entry">
         <div class="entry-head">
@@ -245,7 +236,7 @@
 
   <section class="section" id="looking" aria-labelledby="look-title">
     <div class="wrap">
-      <h2 class="title" id="look-title">What I&rsquo;m looking for</h2>
+      <h2 class="title" id="look-title" data-letters>What I&rsquo;m looking for</h2>
       <div class="look">
         <div class="look-yes">
           <h3>Yes, please</h3>
@@ -271,7 +262,7 @@
 
   <section class="section" id="notes" aria-labelledby="notes-title">
     <div class="wrap">
-      <h2 class="title" id="notes-title">Notes</h2>
+      <h2 class="title" id="notes-title" data-letters>Notes</h2>
       <p class="say">What my projects measured, including the parts that didn&rsquo;t go to plan.</p>
       <div class="notes-list">
       <a class="note-card" href="/notes/same-words-different-notes/">
@@ -296,9 +287,9 @@
   <section class="section" id="about" aria-labelledby="about-title">
     <div class="wrap about">
       <div class="about-text">
-        <h2 class="title" id="about-title">About</h2>
+        <h2 class="title" id="about-title" data-letters>About</h2>
         <p class="big">I&rsquo;m in the third year of a B.Tech in Production and Industrial Engineering at IIT Delhi, graduating in 2028.</p>
-        <p>Most of what I build sits where machine learning meets systems: an inference server, a storage engine, RL post-training for small models, speech pipelines. I like rebuilding things from first principles to understand them, and I try to break my own numbers before anyone else does.</p>
+        <p>I like rebuilding things from first principles to understand them, and I try to break my own numbers before anyone else does.</p>
         <p>Outside of projects I do competitive programming, mostly on Codeforces, where I went from unrated to Candidate Master in 8 rated contests.</p>
         <p class="by" data-lastpush="AadityaK21" hidden>Last pushed to <a href="https://github.com/AadityaK21">GitHub</a>, <span data-ago></span></p>
       </div>
@@ -323,19 +314,19 @@
     </div>
   </section>
 
-  <section class="ink contact" id="contact" data-ink aria-labelledby="contact-title">
+  <section class="contact" id="contact" data-stage="sign" aria-labelledby="contact-title">
+    <div class="pad" data-hold></div>
     <div class="wrap contact-in">
-      <div class="contact-text">
-        <h2 class="title" id="contact-title">Write to me</h2>
-        <p class="say">An internship, a research problem, or a question about one of these numbers.</p>
-        <a class="email" href="mailto:aaditya@aadityakumawat.me">aaditya<wbr>@aadityakumawat.me</a>
+      <h2 class="title" id="contact-title" data-letters>Write to me</h2>
+      <p class="say">An internship, a research problem, or a question about one of these numbers.</p>
+      <a class="email" href="mailto:aaditya@aadityakumawat.me">aaditya<wbr>@aadityakumawat.me</a>
+      <div class="contact-row">
         <p class="actions">
           <button class="btn" type="button" data-copy="aaditya@aadityakumawat.me"><span aria-live="polite">Copy email</span></button>
           <a class="btn btn-line" href="/assets/Aaditya_Kumawat_CV.pdf" download>Download CV</a>
         </p>
         <p class="elsewhere"><a href="https://github.com/AadityaK21">GitHub</a><a href="https://www.linkedin.com/in/aaditya-kumawat-9588012b2/">LinkedIn</a><a href="https://codeforces.com/profile/codeleon">Codeforces</a><a href="https://orcid.org/0009-0001-2877-2219">ORCID</a></p>
       </div>
-      <figure class="contact-fig"><div class="slot " data-form="sign" role="img" aria-label="The same thumbprint, pressed as a signature"></div></figure>
     </div>
   </section>
 
@@ -364,9 +355,9 @@
   <span>New Delhi, <span class="num" data-clock>IST</span></span>
   <span class="foot-links"><a href="/notes/">Notes</a> <a href="https://github.com/AadityaK21">GitHub</a> <a href="https://www.linkedin.com/in/aaditya-kumawat-9588012b2/">LinkedIn</a> <a href="#top">Back to top</a></span>
 </footer>
-<script src="/assets/js/field-data.js?v=9" defer></script>
-<script src="/assets/js/field.js?v=9" defer></script>
-<script src="/assets/js/lights.js?v=9" defer></script>
-<script src="/assets/js/site.js?v=9" defer></script>
+<script src="/assets/js/field-data.js?v=11" defer></script>
+<script src="/assets/js/liquid.js?v=11" defer></script>
+<script src="/assets/js/lights.js?v=11" defer></script>
+<script src="/assets/js/site.js?v=11" defer></script>
 </body>
 </html>

@@ -2,8 +2,8 @@
 
    Changing the theme presses a thumbprint onto the page. The other theme shows
    through its ridges, which spread from the core, swell and run together until
-   they are the whole screen. If the big print is on screen the press starts from
-   exactly those ridges; anywhere else it lands in the middle.
+   they are the whole screen. It lands on whatever the liquid is doing at the
+   moment, and the liquid takes the hit: black metal turns into white porcelain.
 
    It is a View Transition whose clip-path is the print: about 80 ridges, each a
    closed outline that keeps the same number of points from start to finish, so
@@ -20,11 +20,11 @@
   var sync = function () {
     var dark = isDark();
     toggles.forEach(function (b) {
-      b.setAttribute("aria-label", dark ? "Lights on: switch to the paper theme" : "Lights off: switch to the black theme");
+      b.setAttribute("aria-label", dark ? "Lights on: switch to the white theme" : "Lights off: switch to the black theme");
       var word = b.querySelector("span");
       if (word) word.textContent = dark ? "Lights on" : "Lights off";
     });
-    if (themeMeta) themeMeta.setAttribute("content", dark ? "#000000" : "#e8ede4");
+    if (themeMeta) themeMeta.setAttribute("content", dark ? "#000000" : "#f3f3f1");
   };
 
   var apply = function (dark) {
@@ -57,7 +57,7 @@
   var frames = function () {
     var W = window.innerWidth, H = window.innerHeight, small = Math.min(W, H) < 620;
     if (!ridges) ridges = readRidges(small ? 4 : 3);
-    var from = window.FIELD && window.FIELD.print();
+    var from = window.LIQUID && window.LIQUID.print();
     var big = 0.44 * Math.min(H, W * 1.25);
     var at = from || { x: W / 2, y: H / 2, S: big, rot: [0, 0, 0] };
     // the same small turn the drawing has, so the outlines start on its ridges
@@ -105,7 +105,8 @@
     busy = true;
     var clip = frames();
     root.classList.add("pressing");
-    var vt = document.startViewTransition(function () { apply(dark); });
+    var liquid = window.LIQUID;
+    var vt = document.startViewTransition(function () { apply(dark); if (liquid) { liquid.now(); liquid.drop(2.5, 0, 0); } });
     vt.ready.then(function () {
       root.animate({ clipPath: clip }, { duration: TIME, easing: "linear", fill: "both", pseudoElement: "::view-transition-new(root)" });
     }).catch(function () {});

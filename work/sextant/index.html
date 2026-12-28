@@ -13,28 +13,29 @@
 <meta property="og:title" content="Sextant: ontology and lineage platform | Aaditya Kumawat">
 <meta property="og:description" content="Sextant is a C++20 mini-Foundry: ontology, entity resolution and cell-level lineage over an LSM storage engine written from scratch. Every one of 4,201 values replays from its source row.">
 <meta property="og:url" content="https://aadityakumawat.me/work/sextant/">
-<meta property="og:image" content="https://aadityakumawat.me/assets/og/sextant.png">
+<meta property="og:image" content="https://aadityakumawat.me/assets/og/sextant.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Sextant: ontology and lineage platform | Aaditya Kumawat">
 <meta name="twitter:description" content="Sextant is a C++20 mini-Foundry: ontology, entity resolution and cell-level lineage over an LSM storage engine written from scratch. Every one of 4,201 values replays from its source row.">
-<meta name="twitter:image" content="https://aadityakumawat.me/assets/og/sextant.png">
+<meta name="twitter:image" content="https://aadityakumawat.me/assets/og/sextant.jpg">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/atom+xml" title="Notes by Aaditya Kumawat" href="/notes/feed.xml">
-<link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=9">
+<link rel="preload" href="/assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(sessionStorage.getItem("seen"))document.documentElement.classList.add("seen")}catch(e){}</script>
+<link rel="stylesheet" href="/assets/css/site.css?v=11">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<canvas class="liquid" aria-hidden="true"></canvas>
 <header class="site-header">
   <a class="logo" href="/" aria-label="Aaditya Kumawat, home">Aaditya Kumawat</a>
   <nav class="nav" aria-label="Main"><a href="/#work">Work</a><a href="/#now">Now</a><a href="/#experience">Experience</a><a href="/#notes">Notes</a><a href="/#about">About</a><a href="/#contact">Contact</a></nav>
   <div class="header-actions">
-    <button class="lights" type="button" data-theme-toggle aria-label="Lights on: switch to the paper theme"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 14.2V9.6a7 7 0 0 1 14 0v2.6"/><path d="M6.5 16.6V9.7a3.5 3.5 0 0 1 7 0v6.6"/><path d="M10 10v7.4"/></g></svg><span>Lights on</span></button>
+    <button class="lights" type="button" data-theme-toggle aria-label="Lights on: switch to the white theme"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 14.2V9.6a7 7 0 0 1 14 0v2.6"/><path d="M6.5 16.6V9.7a3.5 3.5 0 0 1 7 0v6.6"/><path d="M10 10v7.4"/></g></svg><span>Lights on</span></button>
     <a class="btn btn-sm header-cv" href="/assets/Aaditya_Kumawat_CV.pdf" download>Download CV</a>
     <button class="icon-btn menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6.5h16M2 13.5h16" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
   </div>
@@ -42,18 +43,15 @@
 <nav class="menu" id="menu" popover aria-label="Menu"><a href="/#work">Work</a><a href="/#now">Now</a><a href="/#experience">Experience</a><a href="/#notes">Notes</a><a href="/#about">About</a><a href="/#contact">Contact</a><a href="/assets/Aaditya_Kumawat_CV.pdf" download>Download CV</a></nav>
 
 <main id="main">
-  <div class="ink cs-top" data-ink>
-    <div class="wrap cs-top-in">
-      <div>
-        <a class="back" href="/#p-sextant"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.5 8H3M7 4 3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> All work</a>
-        <h1 class="page-title" style="view-transition-name: vt-sextant">Sextant</h1>
-        <p class="page-dek">A mini-Foundry for maritime data. It maps messy records onto an ontology, merges duplicates into real entities, and can prove where every single value came from.</p>
-      </div>
-      <figure><div class="slot " data-form="sextant" role="img" aria-label="Lines from three groups of source records on the left to merged entities on the right."></div></figure>
+  <div class="cs-top" data-stage="sextant" data-side="r">
+    <div class="wrap">
+      <a class="back" href="/#p-sextant"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.5 8H3M7 4 3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> All work</a>
+      <h1 class="page-title" style="view-transition-name: vt-sextant">Sextant</h1>
+      <p class="page-dek">A mini-Foundry for maritime data. It maps messy records onto an ontology, merges duplicates into real entities, and can prove where every single value came from.</p>
+      <dl class="cs-meta"><div><dt>When</dt><dd>Jun&ndash;Aug 2026</dd></div><div><dt>What</dt><dd>Self-led project</dd></div><div><dt>Stack</dt><dd>C++20, React, TypeScript, CMake</dd></div><div><dt>Links</dt><dd><a href="https://github.com/AadityaK21/sextant">Code on GitHub</a></dd></div></dl>
     </div>
-    <div class="wrap"><dl class="cs-meta"><div><dt>When</dt><dd>Jun&ndash;Aug 2026</dd></div><div><dt>What</dt><dd>Self-led project</dd></div><div><dt>Stack</dt><dd>C++20, React, TypeScript, CMake</dd></div><div><dt>Links</dt><dd><a href="https://github.com/AadityaK21/sextant">Code on GitHub</a></dd></div></dl></div>
   </div>
-  <div class="wrap">
+  <div class="wrap" data-stage="calm">
     <div class="cs-visual "><pre class="term" aria-label="Terminal output from a Sextant run"><span class="c"># cluster, fuse, write entities with provenance</span>
 <span class="p">$</span> sextant resolve
   1451 source records, 470 candidate pairs
@@ -98,16 +96,16 @@ lineage round trip
 <p class="note">The storage figures are microbenchmarks on synthetic keys on one machine. 1.53M writes per second is one process writing batched 100-byte values into a warm page cache. With <code>sync=true</code> the same engine does about 655 writes per second, which is the fsync floor, so the batched number is not a durability figure.</p>
 </div></section>
   </div>
-  <a class="next" href="/work/legal-audio/"><span class="wrap"><span>Next project</span><b style="view-transition-name: vt-legal-audio">Legal audio to notes</b></span></a>
+  <a class="next" href="/work/legal-audio/" data-stage="legal" data-side="r"><span class="wrap"><span>Next project</span><b style="view-transition-name: vt-legal-audio">Legal audio to notes</b></span></a>
 </main>
 <footer class="site-footer" data-footer>
   <span>&copy; <span data-year>2026</span> Aaditya Kumawat</span>
   <span>New Delhi, <span class="num" data-clock>IST</span></span>
   <span class="foot-links"><a href="/notes/">Notes</a> <a href="https://github.com/AadityaK21">GitHub</a> <a href="https://www.linkedin.com/in/aaditya-kumawat-9588012b2/">LinkedIn</a> <a href="#top">Back to top</a></span>
 </footer>
-<script src="/assets/js/field-data.js?v=9" defer></script>
-<script src="/assets/js/field.js?v=9" defer></script>
-<script src="/assets/js/lights.js?v=9" defer></script>
-<script src="/assets/js/site.js?v=9" defer></script>
+<script src="/assets/js/field-data.js?v=11" defer></script>
+<script src="/assets/js/liquid.js?v=11" defer></script>
+<script src="/assets/js/lights.js?v=11" defer></script>
+<script src="/assets/js/site.js?v=11" defer></script>
 </body>
 </html>

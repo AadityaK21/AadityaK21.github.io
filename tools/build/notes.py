@@ -224,8 +224,8 @@ def note_page(n, i):
           f'"headline":"{n["title"]}","description":"{n["dek"]}","datePublished":"{n["iso"]}",'
           f'"author":{{"@type":"Person","name":"Aaditya Kumawat","url":"{SITE}/"}},'
           f'"mainEntityOfPage":"{SITE}/notes/{n["slug"]}/"}}</script>\n')
-    return head(f'{n["title"]} | Aaditya Kumawat', n["dek"], f'/notes/{n["slug"]}/', extra=ld, og=f'/assets/og/{n["slug"]}.png') + header() + f"""
-<main id="main" class="page-note">
+    return head(f'{n["title"]} | Aaditya Kumawat', n["dek"], f'/notes/{n["slug"]}/', extra=ld, og=f'/assets/og/{n["slug"]}.jpg') + header() + f"""
+<main id="main" class="page-note" data-stage="calm">
   <div class="page-top wrap">
     <a class="back" href="/notes/">{BACK} All notes</a>
     <h1 class="page-title" style="view-transition-name: vt-{n["slug"]}">{n["title"]}</h1>
@@ -254,7 +254,7 @@ def notes_list_html(level=3):
 
 def notes_index():
     return head("Notes | Aaditya Kumawat", "Short write-ups by Aaditya Kumawat on what his projects measured, including the parts that didn't go to plan.", "/notes/") + header() + f"""
-<main id="main" class="wrap page-notes">
+<main id="main" class="wrap page-notes" data-stage="calm">
   <div class="page-top">
     <a class="back" href="/">{BACK} Home</a>
     <h1 class="page-title">Notes</h1>

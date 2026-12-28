@@ -1,21 +1,19 @@
-/* aadityakumawat.me: everything that isn't the drawing (field.js) or the
-   theme (lights.js). No dependencies. */
+/* aadityakumawat.me: everything that isn't the liquid (liquid.js) or the theme
+   (lights.js). No dependencies. */
 (function () {
   "use strict";
   var root = document.documentElement;
   var all = function (q, el) { return Array.prototype.slice.call((el || document).querySelectorAll(q)); };
 
-  /* ---- Header: out of the way going down, back going up, and dressed for the
-          section underneath it ---- */
+  /* ---- Header: out of the way going down, back going up ---- */
   var header = document.querySelector(".site-header");
   if (header) {
-    var inks = all("[data-ink]"), lastY = window.scrollY, queued = false;
+    var lastY = window.scrollY, queued = false;
     var place = function () {
       queued = false;
-      var y = window.scrollY, h = header.offsetHeight / 2;
+      var y = window.scrollY;
       header.classList.toggle("at-top", y < 40);
       if (Math.abs(y - lastY) > 6) { header.classList.toggle("away", y > lastY && y > 240); lastY = y; }
-      header.classList.toggle("ink", inks.some(function (el) { var r = el.getBoundingClientRect(); return r.top <= h && r.bottom > h; }));
     };
     window.addEventListener("scroll", function () { if (!queued) { queued = true; requestAnimationFrame(place); } }, { passive: true });
     window.addEventListener("resize", place);
@@ -23,7 +21,7 @@
   }
 
   /* ---- Jumps within the page: glide to something close by, cut to anything
-          further, and let the strokes do the travelling ---- */
+          further, and let the liquid do the travelling ---- */
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href*="#"]');
@@ -32,6 +30,134 @@
     var far = !to || Math.abs(to.getBoundingClientRect().top) > window.innerHeight * 1.8; // "#top" has no element
     root.style.scrollBehavior = far || calm.matches ? "auto" : "smooth";
   });
+
+  /* ---- Letters, numbers and lines that move ----
+     Everything is readable without this: the classes that hide things are only
+     added here, and only to what is still below the fold. */
+  var moving = !calm.matches && "IntersectionObserver" in window;
+  all("[data-letters]").forEach(function (el) {
+    // the words stay as they are for screen readers; the letters are for the eye
+    var text = el.textContent, n = 0, show = document.createElement("span"), read = document.createElement("span");
+    read.className = "sr"; read.textContent = text;
+    show.setAttribute("aria-hidden", "true");
+    text.split(" ").forEach(function (word, i) {
+      if (i) show.appendChild(document.createTextNode(" "));
+      var w = document.createElement("span"); w.className = "w";
+      Array.from(word).forEach(function (c) { var l = document.createElement("span"); l.className = "l"; l.style.setProperty("--i", n++); l.textContent = c; w.appendChild(l); });
+      show.appendChild(w);
+    });
+    el.textContent = ""; el.appendChild(read); el.appendChild(show);
+  });
+  var roll = function (el) { // 1,935 becomes a row of little counters
+    var text = el.textContent, k = 0, r = document.createElement("span"), read = document.createElement("span");
+    read.className = "sr"; read.textContent = text;
+    r.className = "roll"; r.setAttribute("aria-hidden", "true");
+    Array.from(text).forEach(function (c) {
+      var s = document.createElement("span");
+      if (/\d/.test(c)) {
+        s.className = "d";
+        var room = document.createElement("i"); room.textContent = c; s.appendChild(room); // as wide as the digit it lands on
+        var col = document.createElement("span"); col.textContent = "0\n1\n2\n3\n4\n5\n6\n7\n8\n9";
+        col.style.setProperty("--n", c); col.style.setProperty("--k", k++);
+        var view = document.createElement("span"); view.appendChild(col); s.appendChild(view);
+      } else s.textContent = c;
+      r.appendChild(s);
+    });
+    el.textContent = ""; el.appendChild(read); el.appendChild(r);
+  };
+  if (moving) {
+    all(".stat-v > span, .cs-facts dd").forEach(roll);
+    var fonts = document.fonts && document.fonts.load ? Promise.race([document.fonts.load("500 1em 'Mona Sans'"), new Promise(function (r) { setTimeout(r, 1500); })]) : Promise.resolve();
+    fonts.catch(function () {}).then(function () {
+      var seen = new IntersectionObserver(function (list) {
+        list.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove("wait"); seen.unobserve(e.target); } });
+      }, { threshold: 0.35 });
+      var later = function (el) { if (el.getBoundingClientRect().top > window.innerHeight * 0.9) el.classList.add("wait"); seen.observe(el); };
+      all(".title[data-letters], .chapter-title [data-letters]").forEach(function (el) {
+        // hold each word at its full width, so nothing below moves while the letters stretch
+        var size = parseFloat(getComputedStyle(el).fontSize);
+        all(".w", el).forEach(function (w) { w.style.width = (w.getBoundingClientRect().width / size + 0.004).toFixed(3) + "em"; });
+        el.classList.add("split");
+        if (el.classList.contains("title")) later(el);
+      });
+      all(".chapter-text").forEach(function (box) {
+        all(".chapter-kind, .chapter-lede, .stats, .actions", box).forEach(function (el, i) { el.classList.add("rise"); el.style.setProperty("--d", 0.25 + i * 0.11 + "s"); });
+        var t = box.querySelector("[data-letters]");
+        if (box.getBoundingClientRect().top > window.innerHeight * 0.9) { box.classList.add("wait"); t.classList.add("wait"); }
+        var io = new IntersectionObserver(function (list) { if (list[0].isIntersecting) { box.classList.remove("wait"); t.classList.remove("wait"); io.disconnect(); } }, { threshold: 0.45 });
+        io.observe(box);
+      });
+      all(".cs-facts").forEach(later);
+    });
+  }
+
+  // a project taller than the screen is held by its last line, not its first
+  var holds = all(".chapter-in");
+  var hold = function () { holds.forEach(function (el) { el.style.top = Math.min(0, window.innerHeight - el.offsetHeight) + "px"; }); };
+  hold();
+  window.addEventListener("resize", hold);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(hold);
+
+  /* ---- The statement lights up word by word as you scroll through it ---- */
+  var lit = document.querySelector("[data-lit]");
+  if (lit && !calm.matches) {
+    var words = lit.textContent.split(" "), stage = lit.closest("section");
+    lit.innerHTML = '<span class="sr"></span><span class="lit" aria-hidden="true"></span>';
+    lit.firstChild.textContent = words.join(" ");
+    words.forEach(function (w, i) { var s = document.createElement("span"); s.textContent = w; s.style.setProperty("--i", i); lit.lastChild.appendChild(s); lit.lastChild.appendChild(document.createTextNode(" ")); });
+    lit.lastChild.style.setProperty("--n", words.length + 1);
+    var light = function () {
+      var r = stage.getBoundingClientRect(), h = window.innerHeight, room = r.height - h;
+      if (r.top > h || r.bottom < 0) return;
+      lit.lastChild.style.setProperty("--p", room < h * 0.3 ? 1 : Math.max(0, Math.min(1, (h * 0.35 - r.top) / (room * 0.8 + h * 0.35))).toFixed(3));
+    };
+    window.addEventListener("scroll", light, { passive: true });
+    window.addEventListener("resize", light);
+    lit.lastChild.style.setProperty("--p", 0);
+    light();
+  }
+
+  /* ---- The big name fills the line exactly, and its letters put on weight as
+          the pointer comes near ---- */
+  var name = document.querySelector(".name");
+  if (name) {
+    var ls = all(".l", name), mid = [], weight = ls.map(function () { return 0; }), px = -9999, py = -9999, going = 0;
+    var line = name.firstElementChild;
+    var fit = function () {
+      name.style.removeProperty("--name");
+      if (window.matchMedia("(max-width: 859px), (max-aspect-ratio: 1/1)").matches) return;
+      var box = name.parentNode, cs = getComputedStyle(box), room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      // measured on a copy, because the real letters may still be stretching
+      var copy = name.cloneNode(true); copy.style.cssText = "position:absolute;visibility:hidden;width:max-content;font-size:100px";
+      all(".l", copy).forEach(function (l) { l.style.animation = "none"; });
+      box.appendChild(copy);
+      var w = copy.getBoundingClientRect().width; box.removeChild(copy);
+      if (w > 200) name.style.setProperty("--name", Math.min(room / w * 98.5, window.innerHeight * 0.34).toFixed(2) + "px");
+    };
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fit);
+    window.addEventListener("resize", fit);
+    if (moving && window.matchMedia("(hover: hover)").matches) {
+      var step = function () {
+        going = 0;
+        var busy = false;
+        ls.forEach(function (l, i) {
+          var d = Math.hypot(mid[i][0] - px, (mid[i][1] - py) * 1.3), to = Math.max(0, 1 - d / mid.reach);
+          to = to * to * (3 - 2 * to);
+          weight[i] += (to - weight[i]) * 0.14;
+          if (Math.abs(to - weight[i]) > 0.004) busy = true; else weight[i] = to;
+          l.style.fontVariationSettings = weight[i] ? '"wght" ' + (500 + 400 * weight[i]).toFixed(0) + ', "wdth" ' + (125 - 22 * weight[i]).toFixed(1) : "";
+        });
+        if (busy) going = requestAnimationFrame(step);
+      };
+      window.addEventListener("pointermove", function (e) {
+        if (window.scrollY > window.innerHeight || performance.now() < 3500) return;
+        px = e.clientX; py = e.clientY;
+        mid = ls.map(function (l) { var r = l.getBoundingClientRect(); return [(r.left + r.right) / 2, (r.top + r.bottom) / 2]; });
+        mid.reach = window.innerWidth * 0.17;
+        if (!going) going = requestAnimationFrame(step);
+      }, { passive: true });
+    }
+  }
 
   /* ---- Phone menu ---- */
   var menu = document.getElementById("menu");

@@ -25,34 +25,27 @@ def fig(src, w, h, alt, cap):
             f'<figcaption>{cap}</figcaption></figure>')
 
 
-FORMS = {"nanoserve": ("nanoserve", "Twelve lanes of requests. The top six have idle gaps, the bottom six are always full."),
-         "sextant": ("sextant", "Lines from three groups of source records on the left to merged entities on the right."),
-         "legal-audio": ("legal", "A page of transcript drawn as rows of dashes, with five rows lifting off the page."),
-         "company-hub": ("hub", "A slowly turning field of 669 piles, one per company, to scale."),
-         "st-bemd": ("stbemd", "A thumbprint separated into three stacked layers.")}
+SHAPES = {"nanoserve": "nanoserve", "sextant": "sextant", "legal-audio": "legal", "company-hub": "hub", "st-bemd": "stbemd"}
 
 
 def page(slug, title_tag, desc, title, summary, meta_items, hero_html, hero_cls, sections):
     i = ORDER.index(slug)
     nxt = ORDER[(i + 1) % len(ORDER)]
-    return head(title_tag, desc, f"/work/{slug}/", og=f"/assets/og/{slug}.png") + header() + f"""
+    return head(title_tag, desc, f"/work/{slug}/", og=f"/assets/og/{slug}.jpg") + header() + f"""
 <main id="main">
-  <div class="ink cs-top" data-ink>
-    <div class="wrap cs-top-in">
-      <div>
-        <a class="back" href="/#p-{slug}">{BACK} All work</a>
-        <h1 class="page-title" style="view-transition-name: vt-{slug}">{title}</h1>
-        <p class="page-dek">{summary}</p>
-      </div>
-      <figure>{slot(*FORMS[slug])}</figure>
+  <div class="cs-top" data-stage="{SHAPES[slug]}" data-side="r">
+    <div class="wrap">
+      <a class="back" href="/#p-{slug}">{BACK} All work</a>
+      <h1 class="page-title" style="view-transition-name: vt-{slug}">{title}</h1>
+      <p class="page-dek">{summary}</p>
+      {meta(meta_items)}
     </div>
-    <div class="wrap">{meta(meta_items)}</div>
   </div>
-  <div class="wrap">
+  <div class="wrap" data-stage="calm">
     <div class="cs-visual {hero_cls}">{hero_html}</div>
     {''.join(sections)}
   </div>
-  <a class="next" href="/work/{nxt}/"><span class="wrap"><span>Next project</span><b style="view-transition-name: vt-{nxt}">{NAMES[nxt]}</b></span></a>
+  <a class="next" href="/work/{nxt}/" data-stage="{SHAPES[nxt]}" data-side="r"><span class="wrap"><span>Next project</span><b style="view-transition-name: vt-{nxt}">{NAMES[nxt]}</b></span></a>
 </main>
 """ + footer()
 
@@ -259,10 +252,13 @@ def build():
 
     # ---------------- 404 ----------------
     out.append(("404.html", head("Page not found | Aaditya Kumawat", "This page does not exist.", "/404.html") + header() + f"""
-<main id="main" class="wrap lost">
-  <h1 class="page-title" aria-label="404: page not found">4<span class="slot" data-form="print" aria-hidden="true"></span>4</h1>
+<main id="main" class="lost" data-stage="sign">
+  <div class="pad" data-hold></div>
+  <div class="wrap">
+  <h1 class="page-title" aria-label="404: page not found">404</h1>
   <p class="page-dek">This page doesn&rsquo;t exist. It may have moved when the site was rebuilt.</p>
   <p><a class="btn" href="/">Go to the home page</a></p>
+  </div>
 </main>
 """ + footer()))
 
