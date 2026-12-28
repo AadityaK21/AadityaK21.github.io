@@ -7,7 +7,7 @@
 <meta name="description" content="What happened when I tested the metric instead of the method, on my direction-adaptive EMD for fingerprints.">
 <link rel="canonical" href="https://aadityakumawat.me/notes/gaussian-blur-beat-my-method/">
 <meta name="author" content="Aaditya Kumawat">
-<meta name="theme-color" content="#f1f1ef">
+<meta name="theme-color" content="#e8ede4">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Aaditya Kumawat">
 <meta property="og:title" content="A Gaussian blur beat my method | Aaditya Kumawat">
@@ -25,42 +25,31 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/atom+xml" title="Notes by Aaditya Kumawat" href="/notes/feed.xml">
 <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=7">
+<script>document.documentElement.classList.add("js");try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<link rel="stylesheet" href="/assets/css/site.css?v=8">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"A Gaussian blur beat my method","description":"What happened when I tested the metric instead of the method, on my direction-adaptive EMD for fingerprints.","datePublished":"2026-10-05","author":{"@type":"Person","name":"Aaditya Kumawat","url":"https://aadityakumawat.me/"},"mainEntityOfPage":"https://aadityakumawat.me/notes/gaussian-blur-beat-my-method/"}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header wrap" id="top">
-  <a class="logo" href="/" aria-label="Aaditya Kumawat, home">ak<span class="logo-dot"></span></a>
-  <nav class="nav" aria-label="Main">
-    <a href="/#now">Now</a>
-    <a href="/#experience">Experience</a>
-    <a href="/#work">Work</a>
-    <a href="/#about">About</a>
-    <a href="/#contact">Contact</a>
-  </nav>
+<header class="site-header">
+  <a class="logo" href="/" aria-label="Aaditya Kumawat, home">Aaditya Kumawat</a>
+  <nav class="nav" aria-label="Main"><a href="/#work">Work</a><a href="/#now">Now</a><a href="/#experience">Experience</a><a href="/#notes">Notes</a><a href="/#about">About</a><a href="/#contact">Contact</a></nav>
   <div class="header-actions">
-    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.7a6.3 6.3 0 0 1 0 12.6z" fill="currentColor"/></svg></button>
-    <a class="btn btn-sm btn-dl header-cv" href="/assets/Aaditya_Kumawat_CV.pdf" download aria-label="Download CV (PDF)"><span class="btn-label">Download CV</span><span class="btn-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9.5M4.2 7.8 8 11.6l3.8-3.8M3 14.2h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.7a6.3 6.3 0 0 1 0 12.6z" fill="currentColor"/></svg></button>
+    <a class="btn btn-sm header-cv" href="/assets/Aaditya_Kumawat_CV.pdf" download>Download CV</a>
+    <button class="icon-btn menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6.5h16M2 13.5h16" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
   </div>
 </header>
+<nav class="menu" id="menu" popover aria-label="Menu"><a href="/#work">Work</a><a href="/#now">Now</a><a href="/#experience">Experience</a><a href="/#notes">Notes</a><a href="/#about">About</a><a href="/#contact">Contact</a><a href="/assets/Aaditya_Kumawat_CV.pdf" download>Download CV</a></nav>
 
-<main id="main" class="wrap">
-  <div class="cs-head">
+<main id="main" class="page-note">
+  <div class="page-top wrap">
     <a class="back" href="/notes/"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.5 8H3M7 4 3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> All notes</a>
-    <h1 class="art-title"><span style="view-transition-name: vt-gaussian-blur-beat-my-method">A Gaussian blur beat my method</span></h1>
-    <p class="cs-summary">What happened when I tested the metric instead of the method, on my direction-adaptive EMD for fingerprints.</p>
+    <h1 class="page-title" style="view-transition-name: vt-gaussian-blur-beat-my-method">A Gaussian blur beat my method</h1>
+    <p class="page-dek">What happened when I tested the metric instead of the method, on my direction-adaptive EMD for fingerprints.</p>
+    <p class="by"><time datetime="2026-10-05">5 October 2026</time>. 4 min read. From <a href="/work/st-bemd/">ST-BEMD</a>.</p>
   </div>
-  <div class="art">
-    <aside class="art-aside">
-      <dl>
-        <div><dt>Published</dt><dd><time datetime="2026-10-05">5 October 2026</time></dd></div>
-        <div><dt>Reading time</dt><dd>4 min</dd></div>
-        <div><dt>Project</dt><dd><a class="text-link" href="/work/st-bemd/">ST-BEMD</a></dd></div>
-      </dl>
-    </aside>
-    <article class="art-body">
+  <article class="prose wrap">
 
 <p class="lead">ST-BEMD is a 2-D empirical mode decomposition I built this summer. It bends its envelopes along the local ridge direction, so on fingerprints it should keep each ridge&rsquo;s orientation intact better than the standard, direction-blind version. On 30 real prints, orientation error dropped from 13.71&deg; to 8.25&deg;, and every single print improved. This note is about why that number does not mean what it looks like it means.</p>
 
@@ -78,29 +67,30 @@
 <p>To check this properly, I picked the blur width on half the prints and scored on the other half, so the control couldn&rsquo;t be tuned to the test set. I also added a second measure, IMF validity: how close the extracted layer is to having zero local mean, which is the thing sifting is supposed to achieve. Lower is better.</p>
 <div class="tbl"><table><thead><tr><th>Held out, 15 prints</th><th class="r">Orientation error</th><th class="r">IMF validity</th></tr></thead><tbody><tr><td>Baseline</td><td class="r">15.91&deg;</td><td class="r"><strong>0.131</strong></td></tr><tr><td>Local average, circular kernel</td><td class="r">10.08&deg;</td><td class="r">0.210</td></tr><tr><td>ST-BEMD</td><td class="r">9.34&deg;</td><td class="r">0.185</td></tr><tr><td>Gaussian blur control</td><td class="r"><strong>4.86&deg;</strong></td><td class="r">0.383</td></tr></tbody></table></div>
 <p>Across all ten estimators the two measures are anti-correlated at r = &minus;0.94. Scoring well on orientation means having sifted less.</p>
-<figure class="cs-figure"><img src="/assets/img/stbemd-metric-tradeoff.webp" width="1056" height="718" alt="Scatter of orientation error against IMF validity. The Gaussian blur controls sit top left: low orientation error but poor validity. The baseline sits bottom right. ST-BEMD and the circular local version are in between." loading="lazy" decoding="async"><figcaption>The two measures pull against each other. The blur buys its orientation score by not doing the job.</figcaption></figure>
+<figure class="fig"><img src="/assets/img/stbemd-metric-tradeoff.webp" width="1056" height="718" alt="Scatter of orientation error against IMF validity. The Gaussian blur controls sit top left: low orientation error but poor validity. The baseline sits bottom right. ST-BEMD and the circular local version are in between." loading="lazy" decoding="async"><figcaption>The two measures pull against each other. The blur buys its orientation score by not doing the job.</figcaption></figure>
 <p class="pull">The orientation metric was largely measuring how little each estimator sifted.</p>
 <p>So the 13.71&deg; to 8.25&deg; result supports a narrower claim: ST-BEMD&rsquo;s envelope disturbs the orientation field less than a global interpolant does. It does not show that it recovers orientation better. One small point does survive cleanly: against the circular local version, ST-BEMD is better on both measures (9.34&deg; vs 10.08&deg;, and 0.185 vs 0.210). Same machinery, only the kernel shape differs.</p>
 
 <h2>A test that doing nothing can&rsquo;t win as easily</h2>
 <p>To break the circularity, I took the reference orientation from the clean print and gave every method a noisy copy, so preserving the input is no longer enough. I also measured orientation with two unrelated instruments, a bank of Gabor filters and the structure tensor, so the method couldn&rsquo;t be graded by the same tool it steers by.</p>
 <div class="tbl"><table><thead><tr><th>Noise level</th><th class="r">Baseline</th><th class="r">ST-BEMD</th><th class="r">ST-BEMD ahead by</th></tr></thead><tbody><tr><td>20 dB (light)</td><td class="r">10.04&deg;</td><td class="r">10.97&deg;</td><td class="r">&minus;0.93&deg;</td></tr><tr><td>10 dB</td><td class="r">12.87&deg;</td><td class="r">12.57&deg;</td><td class="r">+0.30&deg;</td></tr><tr><td>5 dB (heavy)</td><td class="r">18.33&deg;</td><td class="r">15.06&deg;</td><td class="r"><strong>+3.27&deg;</strong></td></tr></tbody></table></div>
-<figure class="cs-figure"><img src="/assets/img/stbemd-noise-test.webp" width="978" height="640" alt="Orientation error against the clean print as noise increases from 20 dB to 5 dB. ST-BEMD grows more slowly than the baseline and ends at 15.1 degrees against 18.3. The do-nothing line stays lowest throughout." loading="lazy" decoding="async"><figcaption>With the reference taken from the clean print, ST-BEMD degrades more gracefully than the baseline as noise rises. Doing nothing is still the lowest line.</figcaption></figure>
+<figure class="fig"><img src="/assets/img/stbemd-noise-test.webp" width="978" height="640" alt="Orientation error against the clean print as noise increases from 20 dB to 5 dB. ST-BEMD grows more slowly than the baseline and ends at 15.1 degrees against 18.3. The do-nothing line stays lowest throughout." loading="lazy" decoding="async"><figcaption>With the reference taken from the clean print, ST-BEMD degrades more gracefully than the baseline as noise rises. Doing nothing is still the lowest line.</figcaption></figure>
 <p>With light noise ST-BEMD is slightly worse. With heavy noise it is ahead by 3.3&deg; (3.6&deg; with the second instrument), and both instruments agree on the ranking. That is the claim I can defend: <strong>direction-adaptive local envelopes are more robust to noise than global RBF interpolation.</strong></p>
 <p>It is still not a clean win. Doing nothing remains the lowest-error entry, and the blur still beats every EMD method on orientation. This protocol is necessary, not sufficient.</p>
 
 <h2>What I&rsquo;d tell myself in May</h2>
 <p>Build the control before the method. If a metric gives its best score to an estimator that does nothing, it cannot reward an estimator for doing something. I only found this because I tried to beat my own number with something deliberately dumb, and it won.</p>
 
-    </article>
-  </div>
-  <a class="next" href="/notes/same-words-different-notes/"><span class="next-label">Next note</span><span class="next-title"><span style="view-transition-name: vt-same-words-different-notes">Same words, different notes</span></span></a>
+  </article>
+  <a class="next" href="/notes/same-words-different-notes/"><span class="wrap"><span>Next note</span><b style="view-transition-name: vt-same-words-different-notes">Same words, different notes</b></span></a>
 </main>
-<footer class="site-footer wrap">
+<footer class="site-footer" data-footer>
   <span>&copy; <span data-year>2026</span> Aaditya Kumawat</span>
-  <span>New Delhi, <span class="num" data-clock data-short>IST</span></span>
-  <span><a href="/notes/">Notes</a> &nbsp; <a href="https://github.com/AadityaK21">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/aaditya-kumawat-9588012b2/">LinkedIn</a> &nbsp; <a href="#top">Back to top</a></span>
+  <span>New Delhi, <span class="num" data-clock>IST</span></span>
+  <span class="foot-links"><a href="/notes/">Notes</a> <a href="https://github.com/AadityaK21">GitHub</a> <a href="https://www.linkedin.com/in/aaditya-kumawat-9588012b2/">LinkedIn</a> <a href="#top">Back to top</a></span>
 </footer>
-<script src="/assets/js/site.js?v=7" defer></script>
+<script src="/assets/js/field-data.js?v=8" defer></script>
+<script src="/assets/js/field.js?v=8" defer></script>
+<script src="/assets/js/site.js?v=8" defer></script>
 </body>
 </html>

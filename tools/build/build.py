@@ -1,7 +1,8 @@
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from common import *
-from visuals import SEXTANT_TERM_SHORT, NANOSERVE_BARS, NANOSERVE_SIM, COMPANYHUB_MOCK
+import sources
+from sources import stat, inline
 import pages
 import notes
 
@@ -11,35 +12,9 @@ OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 def write(path, html):
     full = os.path.join(OUT, path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
-    with open(full, "w", encoding="utf-8") as f:
+    with open(full, "w", encoding="utf-8", newline="\n") as f:
         f.write(html)
     print("wrote", path, len(html))
-
-
-def facts(items):
-    return "<dl class=\"facts\">" + "".join(
-        f"<div><dt>{label}</dt><dd>{value}</dd></div>" for value, label in items) + "</dl>"
-
-
-def row(slug, when, kind, stack, title, sub, text, fact_items, links, visual, visual_cls="", visual_label=""):
-    link_html = f'<a class="btn btn-sm" href="/work/{slug}/">Read the case study<span class="btn-icon">{ARROW}</span></a>'
-    for label, href in links:
-        link_html += f'<a class="text-link" href="{href}">{label}</a>'
-    return f"""
-    <article class="row" aria-labelledby="t-{slug}">
-      <dl class="row-meta">
-        <dt>When</dt><dd class="when">{when}</dd>
-        <dt>Kind</dt><dd>{kind}</dd>
-        <dt>Stack</dt><dd>{stack}</dd>
-      </dl>
-      <div class="row-body">
-        <h3 class="row-title" id="t-{slug}"><a href="/work/{slug}/" style="view-transition-name: vt-{slug}">{title}</a><span class="row-sub">{sub}</span></h3>
-        <p class="row-text">{text}</p>
-        {facts(fact_items)}
-        <div class="row-links">{link_html}</div>
-      </div>
-      <a class="row-visual {visual_cls}" href="/work/{slug}/" tabindex="-1" aria-label="{visual_label}">{visual}</a>
-    </article>"""
 
 
 person = {
@@ -56,224 +31,266 @@ person = {
 }
 
 
-def exp(org, role, when, text, by, links, status="", nxt=""):
-    side = "".join(f'<span><a href="{href}">{label}</a></span>' for label, href in links)
-    by_html = f'<span class="by">{by}</span>' if by else ""
-    next_html = f'<span class="upnext"><b>Next:</b> {nxt}</span>' if nxt else ""
-    status_html = f'<span class="tag">{status}</span>' if status else ""
+def chapter(slug, form, title, kind, text, stats, links, slot_label, caption, side="r"):
+    link_html = f'<a class="btn" href="/work/{slug}/">Read the case study</a>'
+    for label, href in links:
+        link_html += f'<a class="link" href="{href}">{label}</a>'
     return f"""
-      <article class="item exp">
-        <h3 class="item-title">{org}<span class="item-role">{role}</span></h3>
-        <p class="item-text">{text}{next_html}{by_html}</p>
-        <p class="item-side">{status_html}<span class="when">{when}</span>{side}</p>
+    <article class="chapter chapter-{side}" id="p-{slug}" data-pin aria-labelledby="t-{slug}">
+      <div class="chapter-in">
+        <div class="chapter-text">
+          <h3 class="chapter-title" id="t-{slug}"><a href="/work/{slug}/" style="view-transition-name: vt-{slug}">{title}</a></h3>
+          <p class="chapter-kind">{kind}</p>
+          <p class="chapter-lede">{text}</p>
+          <div class="stats">{"".join(stats)}</div>
+          <p class="actions">{link_html}</p>
+        </div>
+        <figure class="chapter-fig">
+          {slot(form, slot_label)}
+          <figcaption>{caption}</figcaption>
+        </figure>
+      </div>
+    </article>"""
+
+
+def entry(org, role, when, text, by="", links=(), status="", nxt=""):
+    side = "".join(f'<a class="link" href="{href}">{label}</a>' for label, href in links)
+    return f"""
+      <article class="entry">
+        <div class="entry-head">
+          <h3>{org}</h3>
+          <p>{role}</p>
+          <p class="when">{when}{f'<span class="tag">{status}</span>' if status else ""}</p>
+        </div>
+        <div class="entry-body">
+          <p>{text}</p>
+          {f'<p><b>Next:</b> {nxt}</p>' if nxt else ""}
+          {f'<p class="by">{by}</p>' if by else ""}
+          {f'<p class="entry-links">{side}</p>' if side else ""}
+        </div>
       </article>"""
 
 
+SURVEY = GITHUB + "/llm-as-a-judge-survey/blob/main/llm_as_a_judge_survey.pdf"
+OVERVIEW = [
+    ("nanoserve", "nanoserve", "An LLM inference server"),
+    ("sextant", "Sextant", "A data platform that can prove its values"),
+    ("legal-audio", "Legal audio to notes", "Court recordings into notes"),
+    ("company-hub", "Company Hub", "A live interview-prep site"),
+    ("st-bemd", "ST-BEMD", "Splitting images along their ridges"),
+]
+
+sources.reset()
 index = head(
-    "Aaditya Kumawat",
+    "Aaditya Kumawat: ML systems, built from scratch and checked",
     "Aaditya Kumawat is a third-year engineering student at IIT Delhi and a research intern at Aalborg University. He builds ML systems from scratch, including an LLM inference server and an LSM storage engine, and works on LLM post-training and meeting speech.",
     "/",
     extra='<script type="application/ld+json">' + json.dumps(person) + "</script>\n",
 ) + header(home=True) + f"""
 <main id="main">
-  <section class="hero wrap" aria-label="Introduction">
-    <div class="hero-grid">
-      <div class="cell cell-meta">
-        <p class="place">New Delhi, India <span class="place-time num" data-clock data-short>IST</span></p>
-        <dl class="glance" aria-label="At a glance">
-          <div><dt>Now</dt><dd>Research intern, Aalborg University <span class="dim">(remote)</span></dd></div>
-          <div><dt>Before</dt><dd>Research intern, HEC Lausanne</dd></div>
-          <div><dt>Studying</dt><dd>B.Tech, IIT Delhi, 2024&ndash;2028</dd></div>
-          <div><dt>Codeforces</dt><dd>Candidate Master, peak 1938</dd></div>
-          <div><dt>Available</dt><dd>Summer 2027, from May</dd></div>
-        </dl>
-        <div class="cell-bottom">
-          <p class="lastpush" data-lastpush="AadityaK21" hidden>Last pushed to <a href="https://github.com/AadityaK21">GitHub</a>, <span data-ago></span></p>
-        </div>
-      </div>
-      <div class="cell cell-portrait">
-        <figure class="portrait">
-          <span class="mark mark-tl" aria-hidden="true"></span><span class="mark mark-tr" aria-hidden="true"></span>
-          <span class="mark mark-bl" aria-hidden="true"></span><span class="mark mark-br" aria-hidden="true"></span>
-          <canvas data-ridges role="img" aria-label="A fingerprint-like ridge pattern, drawn live in the browser"></canvas>
-          <figcaption data-angle data-default="A ridge field, drawn live. Hover or tap to read its direction.">A ridge field, drawn live. Hover or tap to read its direction.</figcaption>
-        </figure>
-      </div>
-      <div class="cell cell-intro">
-        <p class="status"><span class="pulse" aria-hidden="true"></span>Looking for ML, software and research internships for summer 2027</p>
-        <p class="intro">I&rsquo;m a third-year engineering student at IIT Delhi. I build ML systems from scratch and do research on LLM post-training and meeting speech, then test the numbers until they hold up.</p>
-        <div class="intro-actions">
-          <a class="btn" href="#now">See my work<span class="btn-icon">{ARROW}</span></a>
-          <a class="btn btn-ghost" href="{CV}" download>Download CV</a>
-          <a class="btn btn-ghost btn-email" href="mailto:{EMAIL}">Email me</a>
-        </div>
-      </div>
+  <section class="hero" aria-label="Introduction">
+    <div class="hero-text">
+      <h1 class="name" aria-label="Aaditya Kumawat"><span aria-hidden="true">Aaditya</span> <span aria-hidden="true">Kumawat</span></h1>
+      <p class="hero-lede">I build machine learning systems from scratch, then check every number until it holds up.</p>
+      <p class="hero-sub">Third-year engineering student at IIT Delhi and research intern at Aalborg University. Looking for an ML, software or research internship for <b>summer 2027</b>.</p>
+      <p class="actions">
+        <a class="btn" href="#work">See my work</a>
+        <a class="btn btn-line" href="mailto:{EMAIL}">Email me</a>
+        <a class="link" href="{CV}" download>Download CV</a>
+      </p>
     </div>
-    <h1 class="name" data-fit>aaditya kumawat</h1>
+    <figure class="hero-fig">
+      {slot("print", "A thumbprint drawn from thousands of ink strokes")}
+      <noscript><img src="/assets/img/print.svg" width="540" height="680" alt="A thumbprint"></noscript>
+      <figcaption data-angle>Not a real thumb: grown from an equation, drawn live. Touch it.</figcaption>
+    </figure>
   </section>
 
-  <section class="section wrap" id="now" aria-labelledby="now-title">
-    <div class="section-head">
-      <h2 class="section-title" id="now-title">Now<span class="count">3</span></h2>
-      <p class="section-lede">What I&rsquo;m working on at the moment. Updated 30 November 2026.</p>
+  <section class="ink" id="work" data-ink aria-labelledby="work-title">
+    <div class="work-top wrap">
+      <div>
+        <h2 class="title" id="work-title">Work</h2>
+        <p class="say">The strokes that drew that thumbprint now redraw how each project works. {inline("nano-throughput", "Press any number")} to see where it came from.</p>
+      </div>
+      <ul class="overview">""" + "".join(
+    f'<li><a href="#p-{slug}"><b>{name}</b><span>{what}</span></a></li>' for slug, name, what in OVERVIEW) + f"""</ul>
     </div>
-    <div class="list">
-""" + exp(
-    "Aalborg University", "Research intern (remote), Audio Analysis Lab, with Jesper Rindom Jensen", "Since Oct 2026",
-    "Finding where meeting transcription breaks when people talk over each other, on 16 AMI meetings. The usual rule for giving words to speakers credits 43 to 47% of overlapped words to the wrong person, even with perfect diarization. Changing only how the reference marks turn boundaries flips which of two diarization systems wins.",
-    "pyannote, Whisper, NeMo Sortformer, MeetEval. My scorers match md-eval and MeetEval exactly.",
-    [("Code", GITHUB + "/diarisation")],
-    status="Ongoing", nxt="recover the quieter talker before recognition, and give words to speakers from the audio rather than from timestamps.",
-) + exp(
-    "GRPO advantage benchmark", "Independent research project", "Since Sep 2026",
-    "RL post-training for small LLMs, written from scratch in PyTorch. My GRPO loop matches Hugging Face TRL step for step on Qwen2.5-0.5B, and I&rsquo;m using it to compare 16 published GRPO variants under one matched budget, with ten seeds and a test rule fixed before any run.",
+""" + chapter(
+    "nanoserve", "nanoserve", "nanoserve", "LLM inference server. PyTorch, Triton, CUDA. June to July 2026.",
+    "An inference server for language models, written from scratch with no vLLM or TGI underneath. It answers many people at once on one laptop GPU by never leaving a finished slot empty.",
+    [stat("nano-throughput", "the tokens per second of static batching"), stat("nano-ttft", "shorter wait for the slowest 1% of first tokens"), stat("nano-tests", "tests")],
+    [("Code", GITHUB + "/nanoserve")],
+    "Twelve horizontal lanes. The top six, static batching, have long idle gaps. The bottom six, nanoserve, are always full.",
+    "One queue of requests, six slots each. <b>Top:</b> static batching, where finished slots <i>wait</i> for the slowest request. <b>Bottom:</b> nanoserve refills a slot the moment it frees up. A simulation, not a benchmark.",
+) + chapter(
+    "sextant", "sextant", "Sextant", "Ontology and lineage platform. C++20, React, TypeScript. June to August 2026.",
+    "A mini-Foundry for ships and ports. It merges messy records from three public sources into real entities, and can trace any stored value back to the row it came from. Underneath is a storage engine I also wrote.",
+    [stat("sex-lineage", "of 4,201 values replay from their source"), stat("sex-writes", "batched writes per second"), stat("sex-f1", "F1 on merging duplicates")],
+    [("Code", GITHUB + "/sextant")],
+    "Lines run from three groups of source records on the left to merged entities on the right. One path at a time is highlighted.",
+    "1,451 source records on the left, 1,187 entities on the right, at about one line per seven. The <i>marked path</i> is one entity being traced back to the rows that made it.",
+    "l",
+) + chapter(
+    "legal-audio", "legal", "Legal audio to notes", "Legal AI research, HEC Lausanne. Whisper, pyannote, local LLMs. May to July 2026.",
+    "Turns court recordings into notes without anything leaving the machine. In one mode the language model can only point at sentences, never write them, so it has no way to make something up.",
+    [stat("leg-wer", "word error rate"), stat("leg-der", "diarization error rate"), stat("leg-verbatim", "word for word in that mode")],
+    [],
+    "A page of transcript drawn as rows of dashes. Five rows lift off the page.",
+    "A transcript, one sentence per row. The model returns only row numbers. The <i>picked rows</i> are copied into the notes word for word.",
+) + chapter(
+    "company-hub", "hub", "Company Hub", "Live product at companyhub.fun. Next.js, TypeScript, PostgreSQL. June 2026 to now.",
+    "Shows which LeetCode questions each company really asks, and how often. I built it, I run it, and I fixed the failures that only show up once real people arrive.",
+    [stat("hub-questions", "questions"), stat("hub-companies", "companies"), stat("hub-languages", "languages in the editor")],
+    [("Visit companyhub.fun", "https://companyhub.fun"), ("Code", GITHUB + "/leetcode-company-hub")],
+    "A slowly turning field of 669 piles. Five are very tall, most are nearly flat.",
+    "Every company on the site, piles to scale. The five tallest hold almost half of all listings, and 213 companies have just one. <i>Marked:</i> the share rated hard.",
+    "l",
+) + chapter(
+    "st-bemd", "stbemd", "ST-BEMD", "Signal processing research. Python, NumPy, SciPy. May to July 2026.",
+    "Splits images like fingerprints into layers by following the ridges instead of treating every direction alike. Then I tested the test, and found it gave its best score for doing nothing.",
+    [stat("emd-noise", "closer than the standard method in heavy noise"), stat("emd-ablation", "of the clean-data gain wasn&rsquo;t from the new idea"), stat("emd-baselines", "baselines, written from scratch")],
+    [("Code", GITHUB + "/stbemd-signal-processing")],
+    "A thumbprint separating into three stacked layers: fine ridges, broader rings and a smooth surface.",
+    "One print split into layers, finest at the top, slowest trend at the bottom. The <i>ellipses</i> are the averaging window, which stretches along the ridge.",
+) + f"""
+  </section>
+
+  <section class="section" id="now" aria-labelledby="now-title">
+    <div class="wrap now">
+      <div class="now-main">
+        <h2 class="title" id="now-title">Now</h2>
+        <div class="now-lead">
+          <h3>Who said that?</h3>
+          <p class="when">Research intern (remote), Audio Analysis Lab, Aalborg University, with Jesper Rindom Jensen. Since October 2026.</p>
+          <p class="big">When people in a meeting talk over each other, the usual way of assigning words to speakers gives {inline("aal-overlap")} of the overlapped words to the wrong person.</p>
+          <p>That happens even with perfect diarization, meaning the system knows exactly who spoke when. Changing only how the reference marks turn boundaries also flips which of two diarization systems wins.</p>
+          <p><b>Next:</b> recover the quieter talker before recognition, and give words to speakers from the audio rather than from timestamps.</p>
+          <p class="by">pyannote, Whisper, NeMo Sortformer, MeetEval</p>
+        </div>
+      </div>
+      <figure class="now-fig">
+        {slot("speech", "Four rows of speech waveforms, one per speaker, marked where two people talk at once")}
+        <figcaption>Four people in one meeting. <i>Marked:</i> two of them talking at once. An illustration, not a recording.</figcaption>
+      </figure>
+    </div>
+    <div class="wrap entries">""" + entry(
+    "GRPO advantage benchmark", "Independent research project", "Since September 2026",
+    "Reinforcement learning for small language models, written from scratch in PyTorch. My training loop matches Hugging Face TRL step for step on Qwen2.5-0.5B, and I&rsquo;m using it to compare " + inline("grpo-variants", "16 published GRPO variants") + " under one matched budget.",
     "PyTorch, Hugging Face TRL, LoRA. 232 tests.",
     [("Code", GITHUB + "/GRPO_advanced_benchmark")],
     status="In progress", nxt="the pipeline is built and tested; the full benchmark runs come next.",
-) + exp(
-    "Victoria University of Wellington", "Research collaborator (remote), with Dr. Fangfang Zhang", "From Dec 2026",
+) + entry(
+    "Victoria University of Wellington", "Research collaborator (remote), with Dr. Fangfang Zhang", "From December 2026",
     "Genetic programming for dynamic flexible job shop scheduling.",
-    "", [],
     status="Starting",
 ) + f"""
     </div>
   </section>
 
-  <section class="section wrap" id="experience" aria-labelledby="exp-title">
-    <div class="section-head">
-      <h2 class="section-title" id="exp-title">Experience<span class="count">2</span></h2>
-      <p class="section-lede">Internships and research I have finished. Current roles are under Now.</p>
-    </div>
-    <div class="list">
-""" + exp(
-    "HEC Lausanne", "Research intern (remote), Applied AI Laboratory", "May&ndash;Jul 2026",
-    "Built a fully local pipeline that turns court audio into speaker-attributed notes on an 8 GB GPU: 6.9% word error rate, 7.9% diarization error rate, and a mode where the language model can only pick sentence ids, so it cannot invent text.",
-    "Whisper, pyannote, 4-bit local LLM. Letter of recommendation from the lab.",
+  <section class="section" id="experience" aria-labelledby="exp-title">
+    <div class="wrap">
+      <h2 class="title" id="exp-title">Experience</h2>
+      {slot("rule", "", "slot-rule").replace('role="img" aria-label=""', 'aria-hidden="true"')}
+      <div class="entries">""" + entry(
+    "HEC Lausanne", "Research intern (remote), Applied AI Laboratory", "May to July 2026",
+    "Built a fully local pipeline that turns court audio into speaker-attributed notes on an 8 GB GPU, the evaluation harness around it, and a probe for speaker bias. Left with a letter of recommendation from the lab.",
+    "Whisper, pyannote, 4-bit local LLM",
     [("Case study", "/work/legal-audio/")],
-) + exp(
+) + entry(
     "IIT Delhi, SURGE", "Undergraduate researcher, with Prof. Amartansh Dubey", "Summer 2026",
-    "Co-wrote <a class=\"text-link\" href=\"" + GITHUB + "/llm-as-a-judge-survey/blob/main/llm_as_a_judge_survey.pdf\">Towards Reliable LLM-as-a-Judge Systems</a>, a 16-page survey of 68 papers on when LLM judges can be trusted, including a threat model for prompt injection against judge pipelines.",
-    "With Avaneesh R and Suvit Vishwakarma.",
-    [("Paper (PDF)", GITHUB + "/llm-as-a-judge-survey/blob/main/llm_as_a_judge_survey.pdf")],
+    "Co-wrote <cite>Towards Reliable LLM-as-a-Judge Systems</cite>, a 16-page survey of 68 papers on when language models can be trusted to grade other models, including a threat model for prompt injection against the judge.",
+    "With Avaneesh R and Suvit Vishwakarma",
+    [("Paper (PDF)", SURVEY)],
+) + entry(
+    "QRT return prediction", "Self-led project", "March 2026",
+    "Predicts whether a stock rises tomorrow from anonymised market data, built to resist leakage: purged cross-validation with a 20-day embargo, and a 72-day holdout that tuning never sees. It captures " + inline("qrt-edge") + " of the edge a simulator says is there.",
+    "LightGBM, XGBoost, Optuna",
+    [("Code", GITHUB + "/qrt-stock-return-prediction")],
 ) + f"""
+      </div>
     </div>
   </section>
 
-  <section class="section wrap" id="work" aria-labelledby="work-title">
-    <div class="section-head">
-      <h2 class="section-title" id="work-title">Selected work<span class="count">5</span></h2>
-      <p class="section-lede">Projects I have finished or run in production, and the numbers that came out of them. Each one has a case study.</p>
-    </div>
-    <div class="rows">
-""" + row(
-    "nanoserve", "Jun&ndash;Jul 2026", "Self-led project", "PyTorch, Triton, CUDA",
-    "nanoserve", "LLM inference server",
-    "An LLM inference server built without vLLM or TGI: a paged KV cache, continuous batching with chunked prefill, a fused Triton attention kernel and INT4/INT8 weight quantization. vLLM only appears as an outside yardstick.",
-    [("1.65&times;", "throughput over static batching"), ("12&times;", "lower p99 time to first token"), ("92", "tests")],
-    [("Code on GitHub", GITHUB + "/nanoserve")],
-    NANOSERVE_SIM, "", "nanoserve case study",
-) + row(
-    "sextant", "Jun&ndash;Aug 2026", "Self-led project", "C++20, React, TypeScript, CMake",
-    "Sextant", "Ontology and lineage platform",
-    "A mini-Foundry for maritime data. It pulls port and vessel records from three public sources, merges duplicates into real entities, and can trace every stored value back to the source row and transforms that produced it. Underneath is an LSM storage engine I wrote from scratch.",
-    [("100%", "of 4,201 values replay from source"), ("1.53M", "batched writes per second"), ("0.991", "F1 on entity resolution")],
-    [("Code on GitHub", GITHUB + "/sextant")],
-    SEXTANT_TERM_SHORT, "", "Sextant case study",
-) + row(
-    "legal-audio", "May&ndash;Jul 2026", "Research internship", "Applied AI Laboratory, HEC Lausanne",
-    "Legal audio to notes", "Legal AI pipeline",
-    "A fully local pipeline that turns court audio into speaker-attributed notes. Every note links back to the moment in the recording it came from, and nothing leaves the machine. In one mode the language model can only pick sentence ids, so it has no way to invent text.",
-    [("6.9%", "word error rate"), ("7.9%", "diarization error rate"), ("100%", "verbatim in extractive mode")],
-    [],
-    '<img src="/assets/img/legal-audio-crop.webp" width="1400" height="963" alt="" loading="lazy" decoding="async">', "", "Legal audio case study",
-) + row(
-    "company-hub", "Jun 2026 to now", "Live product", "Next.js 15, TypeScript, PostgreSQL",
-    "Company Hub", "Interview prep platform",
-    "A live site that ranks LeetCode questions by how often each company asks them, with progress tracking, spaced revision and an in-browser code editor. I run it in production and fixed the problems that only show up under real traffic.",
-    [("3,400", "questions indexed"), ("656", "companies"), ("9", "languages in the editor")],
-    [("Visit companyhub.fun", "https://companyhub.fun"), ("Code", GITHUB + "/leetcode-company-hub")],
-    COMPANYHUB_MOCK, "", "Company Hub case study",
-) + row(
-    "st-bemd", "May&ndash;Jul 2026", "Self-led project", "Python, NumPy, SciPy",
-    "ST-BEMD", "Direction-adaptive 2-D EMD",
-    "A method for splitting 2-D signals like fingerprints into their component layers. It bends along the ridges instead of treating every direction alike. I tested it against four baselines that I also wrote from scratch.",
-    [("3.3&deg;", "better than the baseline under heavy noise"), ("4", "baselines written from scratch"), ("78%", "of the clean-data gain traced by ablation")],
-    [("Code on GitHub", GITHUB + "/stbemd-signal-processing")],
-    '<img src="/assets/img/stbemd-paired.webp" width="830" height="666" alt="" loading="lazy" decoding="async">', "is-figure", "ST-BEMD case study",
-) + f"""
-    </div>
-
-    <h3 class="subhead">Also</h3>
-    <div class="list">
-      <article class="item">
-        <h4 class="item-title"><a href="{GITHUB}/qrt-stock-return-prediction">QRT return prediction</a></h4>
-        <p class="item-text">Predicting whether a stock rises tomorrow from anonymised market data, built to resist leakage: purged cross-validation with a 20-day embargo and a 72-day holdout that tuning never sees. A simulator that knows the true signal shows the model captures 73.7% of the edge that is actually there.<span class="by">LightGBM, XGBoost, Optuna</span></p>
-        <p class="item-side"><span>Mar 2026</span><span><a href="{GITHUB}/qrt-stock-return-prediction">Code</a></span></p>
-      </article>
+  <section class="section" id="looking" aria-labelledby="look-title">
+    <div class="wrap">
+      <h2 class="title" id="look-title">What I&rsquo;m looking for</h2>
+      <div class="look">
+        <div class="look-yes">
+          <h3>Yes, please</h3>
+          <ul>
+            <li><b>An internship for summer 2027.</b> From May, in ML, software or research.</li>
+            <li><b>Work where ML meets systems.</b> Inference, post-training for language models, speech, storage.</li>
+            <li><b>Remote or far away.</b> Both of my research internships abroad have been remote.</li>
+            <li><b>People who will argue with my numbers.</b> They come out better.</li>
+          </ul>
+        </div>
+        <div class="look-no">
+          <h3>Not for me</h3>
+          <ul>
+            <li><b>Results nobody tried to break.</b> I beat my own method with a blur filter, then <a href="/notes/gaussian-blur-beat-my-method/">wrote it up</a>.</li>
+            <li><b>Rules that change once the results are in.</b> My GRPO benchmark wrote down its pass mark before the first run.</li>
+            <li><b>Models that can invent things where it matters.</b> My court notes have a mode where the model <a href="/work/legal-audio/">can&rsquo;t write a word</a>.</li>
+            <li><b>Building on a box I can&rsquo;t open.</b> It&rsquo;s why I wrote the inference server and the storage engine myself.</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="section wrap" id="notes" aria-labelledby="notes-title">
-    <div class="section-head">
-      <h2 class="section-title" id="notes-title">Notes<span class="count">""" + str(len(notes.NOTES)) + f"""</span></h2>
-      <p class="section-lede">Short write-ups on what my projects measured, including the parts that didn&rsquo;t go to plan.</p>
-    </div>
-    """ + notes.notes_list_html() + f"""
-  </section>
-
-  <section class="section wrap" id="recognition" aria-labelledby="rec-title">
-    <div class="section-head">
-      <h2 class="section-title" id="rec-title">Recognition</h2>
-    </div>
-    <div class="list honors">
-      <div class="item"><p class="item-title"><strong>Candidate Master</strong> on Codeforces as <a class="text-link" href="{CODEFORCES}">codeleon</a>, reached in 8 rated contests from unrated; peak rating 1938</p><p class="item-side num">2026</p></div>
-      <div class="item"><p class="item-title">Rank <strong>170</strong> in Codeforces Educational Round 193</p><p class="item-side num">2026</p></div>
-      <div class="item"><p class="item-title">Letter of recommendation from the <strong>Applied AI Laboratory, HEC Lausanne</strong></p><p class="item-side num">2026</p></div>
-      <div class="item"><p class="item-title">All India Rank in the <strong>top 3%</strong> of about 200,000 candidates who qualified JEE Advanced</p><p class="item-side num">2024</p></div>
-      <div class="item"><p class="item-title"><strong>99.33 percentile</strong> in JEE Main, top 0.7% of about 1.5 million candidates</p><p class="item-side num">2024</p></div>
+  <section class="section" id="notes" aria-labelledby="notes-title">
+    <div class="wrap">
+      <h2 class="title" id="notes-title">Notes</h2>
+      <p class="say">What my projects measured, including the parts that didn&rsquo;t go to plan.</p>
+      """ + notes.notes_list_html() + f"""
     </div>
   </section>
 
-  <section class="section wrap" id="about" aria-labelledby="about-title">
-    <div class="section-head">
-      <h2 class="section-title" id="about-title">About</h2>
-    </div>
-    <div class="about">
+  <section class="section" id="about" aria-labelledby="about-title">
+    <div class="wrap about">
       <div class="about-text">
-        <p>I&rsquo;m in the third year of a B.Tech in Production and Industrial Engineering at IIT Delhi, graduating in 2028.</p>
-        <p>Most of what I build sits where machine learning meets systems: an LLM inference server, a storage engine, RL post-training for small models, and speech pipelines. I like rebuilding things from first principles to understand them, and I try to break my own numbers before anyone else does.</p>
-        <p>Outside of projects, I do competitive programming, mostly on Codeforces.</p>
+        <h2 class="title" id="about-title">About</h2>
+        <p class="big">I&rsquo;m in the third year of a B.Tech in Production and Industrial Engineering at IIT Delhi, graduating in 2028.</p>
+        <p>Most of what I build sits where machine learning meets systems: an inference server, a storage engine, RL post-training for small models, speech pipelines. I like rebuilding things from first principles to understand them, and I try to break my own numbers before anyone else does.</p>
+        <p>Outside of projects I do competitive programming, mostly on Codeforces, where I went from unrated to Candidate Master in 8 rated contests.</p>
+        <p class="by" data-lastpush="AadityaK21" hidden>Last pushed to <a href="{GITHUB}">GitHub</a>, <span data-ago></span></p>
       </div>
-      <div class="about-side">
-        <dl class="skills">
-          <div><dt>Education</dt><dd>B.Tech, Production and Industrial Engineering, IIT Delhi, 2024&ndash;2028</dd></div>
-          <div><dt>Languages</dt><dd>C++20, Python, TypeScript, SQL</dd></div>
-          <div><dt>Machine learning</dt><dd>PyTorch, Hugging Face Transformers and TRL, LoRA, scikit-learn, LightGBM, XGBoost, Optuna, NumPy, pandas</dd></div>
-          <div><dt>RL for LLMs</dt><dd>REINFORCE, PPO and GRPO, written from scratch</dd></div>
-          <div><dt>Speech</dt><dd>Whisper, pyannote, NeMo Sortformer, MeetEval</dd></div>
-          <div><dt>GPU and inference</dt><dd>CUDA, Triton, INT4/INT8 quantization</dd></div>
-          <div><dt>Web and backend</dt><dd>Next.js, React, PostgreSQL</dd></div>
-          <div><dt>Tools</dt><dd>Git, Docker, CMake, ASan, UBSan, TSan</dd></div>
-        </dl>
-      </div>
+      <dl class="facts">
+        <div><dt>Languages</dt><dd>C++20, Python, TypeScript, SQL</dd></div>
+        <div><dt>Machine learning</dt><dd>PyTorch, Hugging Face Transformers and TRL, LoRA, scikit-learn, LightGBM, XGBoost, Optuna</dd></div>
+        <div><dt>RL for language models</dt><dd>REINFORCE, PPO and GRPO, written from scratch</dd></div>
+        <div><dt>Speech</dt><dd>Whisper, pyannote, NeMo Sortformer, MeetEval</dd></div>
+        <div><dt>GPU and inference</dt><dd>CUDA, Triton, INT4 and INT8 quantization</dd></div>
+        <div><dt>Web and backend</dt><dd>Next.js, React, PostgreSQL</dd></div>
+        <div><dt>Tools</dt><dd>Git, Docker, CMake, ASan, UBSan, TSan</dd></div>
+      </dl>
+    </div>
+    <div class="wrap" id="recognition">
+      <h3 class="sub">Recognition</h3>
+      <ul class="honors">
+        <li><b>{inline("cf-rating")}</b><span>Candidate Master on Codeforces as <a href="{CODEFORCES}">codeleon</a></span><span class="num">2026</span></li>
+        <li><b>170th</b><span>in Codeforces Educational Round 193</span><span class="num">2026</span></li>
+        <li><b>Top 3%</b><span>All India Rank among about 200,000 who qualified JEE Advanced</span><span class="num">2024</span></li>
+        <li><b>99.33</b><span>percentile in JEE Main, among about 1.5 million candidates</span><span class="num">2024</span></li>
+      </ul>
     </div>
   </section>
 
-  <section class="contact wrap" id="contact" aria-labelledby="contact-title">
-    <div class="section-head">
-      <h2 class="section-title" id="contact-title">Contact</h2>
-    </div>
-    <p class="contact-lede">Have an internship, a research problem or a question about my work? Write to me.</p>
-    <a class="email" href="mailto:{EMAIL}">{EMAIL}</a>
-    <div class="contact-actions">
-      <button class="btn" type="button" data-copy="{EMAIL}"><span class="copy-state" aria-live="polite">Copy email</span><span class="btn-icon">{COPY}</span></button>
-      <a class="btn btn-ghost" href="{GITHUB}">GitHub</a>
-      <a class="btn btn-ghost" href="{LINKEDIN}">LinkedIn</a>
-      <a class="btn btn-ghost" href="{CODEFORCES}">Codeforces</a>
-      <a class="btn btn-ghost" href="{ORCID}">ORCID</a>
-      <a class="btn btn-ghost" href="{CV}" download>CV (PDF)</a>
+  <section class="ink contact" id="contact" data-ink aria-labelledby="contact-title">
+    <div class="wrap contact-in">
+      <div class="contact-text">
+        <h2 class="title" id="contact-title">Write to me</h2>
+        <p class="say">An internship, a research problem, or a question about one of these numbers.</p>
+        <a class="email" href="mailto:{EMAIL}">{EMAIL.replace("@", "<wbr>@")}</a>
+        <p class="actions">
+          <button class="btn" type="button" data-copy="{EMAIL}"><span aria-live="polite">Copy email</span></button>
+          <a class="btn btn-line" href="{CV}" download>Download CV</a>
+        </p>
+        <p class="elsewhere"><a href="{GITHUB}">GitHub</a><a href="{LINKEDIN}">LinkedIn</a><a href="{CODEFORCES}">Codeforces</a><a href="{ORCID}">ORCID</a></p>
+      </div>
+      <figure class="contact-fig">{slot("sign", "The same thumbprint, pressed as a signature")}</figure>
     </div>
   </section>
+{sources.slips()}
 </main>
 """ + footer()
 
@@ -285,6 +302,6 @@ for path, html in notes.build_notes():
     write(path, html)
 
 urls = ["/", "/work/nanoserve/", "/work/sextant/", "/work/legal-audio/", "/work/company-hub/", "/work/st-bemd/", "/notes/"] + [f"/notes/{n['slug']}/" for n in notes.NOTES]
-sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>2026-11-30</lastmod></url>\n" for u in urls) + "</urlset>\n"
-open(os.path.join(OUT, "sitemap.xml"), "w").write(sm)
+sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>2026-12-28</lastmod></url>\n" for u in urls) + "</urlset>\n"
+write("sitemap.xml", sm)
 print("sitemap", len(urls))

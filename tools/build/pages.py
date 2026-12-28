@@ -1,3 +1,4 @@
+import re
 from common import *
 from visuals import SEXTANT_TERM, NANOSERVE_BARS, COMPANYHUB_MOCK
 
@@ -15,28 +16,43 @@ def facts(items):
 
 
 def section(title, body):
-    return f'<section class="cs-section"><h2>{title}</h2><div class="cs-body">{body}</div></section>'
+    ident = re.sub(r"[^a-z]+", "-", title.replace("&rsquo;", "").lower()).strip("-")
+    return f'<section class="cs-section" id="{ident}"><h2>{title}</h2><div class="cs-body">{body}</div></section>'
 
 
 def fig(src, w, h, alt, cap):
-    return (f'<figure class="cs-figure"><img src="{src}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async">'
+    return (f'<figure class="fig"><img src="{src}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async">'
             f'<figcaption>{cap}</figcaption></figure>')
+
+
+FORMS = {"nanoserve": ("nanoserve", "Twelve lanes of requests. The top six have idle gaps, the bottom six are always full."),
+         "sextant": ("sextant", "Lines from three groups of source records on the left to merged entities on the right."),
+         "legal-audio": ("legal", "A page of transcript drawn as rows of dashes, with five rows lifting off the page."),
+         "company-hub": ("hub", "A slowly turning field of 669 piles, one per company, to scale."),
+         "st-bemd": ("stbemd", "A thumbprint separated into three stacked layers.")}
 
 
 def page(slug, title_tag, desc, title, summary, meta_items, hero_html, hero_cls, sections):
     i = ORDER.index(slug)
     nxt = ORDER[(i + 1) % len(ORDER)]
     return head(title_tag, desc, f"/work/{slug}/", og=f"/assets/og/{slug}.png") + header() + f"""
-<main id="main" class="wrap">
-  <div class="cs-head">
-    <a class="back" href="/#work">{BACK} All work</a>
-    <h1 class="cs-title"><span style="view-transition-name: vt-{slug}">{title}</span></h1>
-    <p class="cs-summary">{summary}</p>
-    {meta(meta_items)}
+<main id="main">
+  <div class="ink cs-top" data-ink>
+    <div class="wrap cs-top-in">
+      <div>
+        <a class="back" href="/#p-{slug}">{BACK} All work</a>
+        <h1 class="page-title" style="view-transition-name: vt-{slug}">{title}</h1>
+        <p class="page-dek">{summary}</p>
+      </div>
+      <figure>{slot(*FORMS[slug])}</figure>
+    </div>
+    <div class="wrap">{meta(meta_items)}</div>
   </div>
-  <div class="cs-hero-visual {hero_cls}">{hero_html}</div>
-  {''.join(sections)}
-  <a class="next" href="/work/{nxt}/"><span class="next-label">Next project</span><span class="next-title"><span style="view-transition-name: vt-{nxt}">{NAMES[nxt]}</span></span></a>
+  <div class="wrap">
+    <div class="cs-visual {hero_cls}">{hero_html}</div>
+    {''.join(sections)}
+  </div>
+  <a class="next" href="/work/{nxt}/"><span class="wrap"><span>Next project</span><b style="view-transition-name: vt-{nxt}">{NAMES[nxt]}</b></span></a>
 </main>
 """ + footer()
 
@@ -126,7 +142,7 @@ def build():
 """),
             section("What the numbers don&rsquo;t say", """
 <p class="note">Everything is measured on one laptop GPU (RTX 4060, 8 GB) with one small model (Qwen2.5-0.5B-Instruct, fp16). The first four attempts at one measurement gave wrong but plausible numbers, from GPU clock ramp-up to double-counted kernels. The report keeps those bugs and their fixes on record.</p>
-<p>Against vLLM in its strongest configuration on the same GPU, nanoserve reaches 0.32&times; of its throughput. Most of that gap is launch overhead that CUDA graphs would remove. The full story of finding that bottleneck is in the note <a class="text-link" href="/notes/gpu-waiting-not-working/">My GPU was waiting, not working</a>.</p>
+<p>Against vLLM in its strongest configuration on the same GPU, nanoserve reaches 0.32&times; of its throughput. Most of that gap is launch overhead that CUDA graphs would remove. The full story of finding that bottleneck is in the note <a href="/notes/gpu-waiting-not-working/">My GPU was waiting, not working</a>.</p>
 """),
         ])))
 
@@ -162,8 +178,8 @@ def build():
 <p>I also built a speaker-label bias probe. It re-runs note selection on transcripts whose words are identical but whose speaker labels are anonymised or shuffled, and compares the result against a resampling noise floor. Relabelling alone shifted one speaker&rsquo;s share of the notes by 40.4 points, a failure that WER, DER and verbatim rate cannot see.</p>
 """),
             section("What the numbers don&rsquo;t say", """
-<p class="note">Supreme Court oral argument is a floor, not a typical case: the recordings are unusually clean and the speakers unusually clear. Depositions and trial-court audio will be harder. The code is private.</p>
-<p>The speaker-label probe, and the confound I had to fix before trusting it, are written up in the note <a class="text-link" href="/notes/same-words-different-notes/">Same words, different notes</a>.</p>
+<p class="note">Supreme Court oral argument is a floor, not a typical case: the recordings are unusually clean and the speakers unusually clear. Depositions and trial-court audio will be harder.</p>
+<p>The speaker-label probe, and the confound I had to fix before trusting it, are written up in the note <a href="/notes/same-words-different-notes/">Same words, different notes</a>.</p>
 """),
         ])))
 
@@ -205,14 +221,14 @@ def build():
             section("What the numbers don&rsquo;t say", """
 <p class="note">The method changes two things at once, so I ran an ablation to separate them. About 78% of the gain comes from switching to a local averaged envelope, which is an existing idea, not from the anisotropy the method is named after. The anisotropy still helps on its own (better on 70% of prints, p = 0.001), but the effect is small, and it shrinks on highly curved ridges.</p>
 <p class="note">The orientation metric itself has a bigger problem. It compares each extracted layer with its own input, so returning the input unchanged scores a perfect 0&deg; and subtracting a Gaussian blur scores 4.23&deg;, better than ST-BEMD. Read the 35.7% as &ldquo;disturbs the orientation field less than the baseline&rdquo;, not &ldquo;recovers orientation better&rdquo;. In a test that takes the reference from the clean print and feeds the methods a noisy one, ST-BEMD is 3.3&deg; ahead of the baseline at heavy noise (5 dB) and slightly behind at light noise.</p>
-<p>I wrote up how I found this in the note <a class="text-link" href="/notes/gaussian-blur-beat-my-method/">A Gaussian blur beat my method</a>.</p>
+<p>I wrote up how I found this in the note <a href="/notes/gaussian-blur-beat-my-method/">A Gaussian blur beat my method</a>.</p>
 """),
         ])))
 
     # ---------------- Company Hub ----------------
     out.append(("work/company-hub/index.html", page(
         "company-hub", "Company Hub: interview prep platform | Aaditya Kumawat",
-        "Company Hub is a live interview-prep platform at companyhub.fun that ranks 3,400 LeetCode questions across 656 companies by how often each company asks them.",
+        "Company Hub is a live interview-prep platform at companyhub.fun that ranks 3,493 LeetCode questions across 669 companies by how often each company asks them.",
         "Company Hub",
         "A live interview-prep site that ranks LeetCode questions by how often each company actually asks them.",
         [("When", "Jun 2026 to now"), ("What", "Live product, built and run alone"), ("Stack", "Next.js 15, TypeScript, PostgreSQL, Prisma"),
@@ -221,11 +237,11 @@ def build():
         [
             section("Why it exists", """
 <p>When you prepare for a specific company, the useful question is what that company actually asks and how recently. Company Hub organises practice around that: every company has its own list of questions ranked by frequency, with filters for how recent the data is.</p>
-<p>The question data comes from the open-source <a class="text-link" href="https://github.com/snehasishroy/leetcode-companywise-interview-questions">leetcode-companywise-interview-questions</a> dataset.</p>
+<p>The question data comes from the open-source <a href="https://github.com/snehasishroy/leetcode-companywise-interview-questions">leetcode-companywise-interview-questions</a> dataset.</p>
 """),
             section("What I built", """
 <ul>
-<li><strong>Company explorer and problem bank.</strong> 3,400 questions across 656 companies, with difficulty mix, topic breakdowns and frequency per company.</li>
+<li><strong>Company explorer and problem bank.</strong> 3,493 questions across 669 companies (list of 20 December 2026), with difficulty mix, topic breakdowns and frequency per company.</li>
 <li><strong>Accounts.</strong> Auth.js v5 with Google sign-in and TOTP two-factor authentication.</li>
 <li><strong>Practice tools.</strong> LeetCode progress sync, graded spaced repetition, study sheets and a Monaco code editor that works in 9 languages.</li>
 <li><strong>Data model.</strong> 21 Prisma models on PostgreSQL.</li>
@@ -244,9 +260,9 @@ def build():
     # ---------------- 404 ----------------
     out.append(("404.html", head("Page not found | Aaditya Kumawat", "This page does not exist.", "/404.html") + header() + f"""
 <main id="main" class="wrap lost">
-  <h1>404</h1>
-  <p class="cs-summary">This page doesn&rsquo;t exist. It may have moved when the site was rebuilt.</p>
-  <p><a class="btn" href="/">Go to the home page<span class="btn-icon">{ARROW}</span></a></p>
+  <h1 class="page-title" aria-label="404: page not found">4<span class="slot" data-form="print" aria-hidden="true"></span>4</h1>
+  <p class="page-dek">This page doesn&rsquo;t exist. It may have moved when the site was rebuilt.</p>
+  <p><a class="btn" href="/">Go to the home page</a></p>
 </main>
 """ + footer()))
 

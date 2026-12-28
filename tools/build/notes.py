@@ -39,7 +39,7 @@ def table(head, rows, num_from=1):
 
 
 def fig(src, w, h, alt, cap):
-    return (f'<figure class="cs-figure"><img src="{src}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async">'
+    return (f'<figure class="fig"><img src="{src}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async">'
             f'<figcaption>{cap}</figcaption></figure>')
 
 
@@ -225,53 +225,43 @@ def note_page(n, i):
           f'"author":{{"@type":"Person","name":"Aaditya Kumawat","url":"{SITE}/"}},'
           f'"mainEntityOfPage":"{SITE}/notes/{n["slug"]}/"}}</script>\n')
     return head(f'{n["title"]} | Aaditya Kumawat', n["dek"], f'/notes/{n["slug"]}/', extra=ld, og=f'/assets/og/{n["slug"]}.png') + header() + f"""
-<main id="main" class="wrap">
-  <div class="cs-head">
+<main id="main" class="page-note">
+  <div class="page-top wrap">
     <a class="back" href="/notes/">{BACK} All notes</a>
-    <h1 class="art-title"><span style="view-transition-name: vt-{n["slug"]}">{n["title"]}</span></h1>
-    <p class="cs-summary">{n["dek"]}</p>
+    <h1 class="page-title" style="view-transition-name: vt-{n["slug"]}">{n["title"]}</h1>
+    <p class="page-dek">{n["dek"]}</p>
+    <p class="by"><time datetime="{n["iso"]}">{n["date"]}</time>. {reading_time(body)} min read. From <a href="{proj_url}">{proj_name}</a>.</p>
   </div>
-  <div class="art">
-    <aside class="art-aside">
-      <dl>
-        <div><dt>Published</dt><dd><time datetime="{n["iso"]}">{n["date"]}</time></dd></div>
-        <div><dt>Reading time</dt><dd>{reading_time(body)} min</dd></div>
-        <div><dt>Project</dt><dd><a class="text-link" href="{proj_url}">{proj_name}</a></dd></div>
-      </dl>
-    </aside>
-    <article class="art-body">
+  <article class="prose wrap">
 {body}
-    </article>
-  </div>
-  <a class="next" href="/notes/{other["slug"]}/"><span class="next-label">Next note</span><span class="next-title"><span style="view-transition-name: vt-{other["slug"]}">{other["title"]}</span></span></a>
+  </article>
+  <a class="next" href="/notes/{other["slug"]}/"><span class="wrap"><span>Next note</span><b style="view-transition-name: vt-{other["slug"]}">{other["title"]}</b></span></a>
 </main>
 """ + footer()
 
 
 def notes_list_html(level=3):
-    out = '<div class="list">'
+    out = '<div class="notes-list">'
     for n in NOTES:
         out += f"""
-      <article class="item">
-        <h{level} class="item-title"><a href="/notes/{n["slug"]}/" style="view-transition-name: vt-{n["slug"]}">{n["title"]}</a></h{level}>
-        <p class="item-text">{n["dek"]}<span class="by">From <a class="text-link" href="{n["project"][1]}">{n["project"][0]}</a></span></p>
-        <p class="item-side"><span><time datetime="{n["iso"]}">{n["date"]}</time></span><span>{reading_time(BODIES[n["slug"]])} min read</span></p>
-      </article>"""
+      <a class="note-card" href="/notes/{n["slug"]}/">
+        <h{level} style="view-transition-name: vt-{n["slug"]}">{n["title"]}</h{level}>
+        <p>{n["dek"]}</p>
+        <p class="by">{n["project"][0]}. {reading_time(BODIES[n["slug"]])} min read, <time datetime="{n["iso"]}">{n["date"]}</time></p>
+      </a>"""
     return out + "\n    </div>"
 
 
 def notes_index():
     return head("Notes | Aaditya Kumawat", "Short write-ups by Aaditya Kumawat on what his projects measured, including the parts that didn't go to plan.", "/notes/") + header() + f"""
-<main id="main" class="wrap">
-  <div class="cs-head">
+<main id="main" class="wrap page-notes">
+  <div class="page-top">
     <a class="back" href="/">{BACK} Home</a>
-    <h1 class="cs-title">Notes</h1>
-    <p class="cs-summary">Short write-ups on what my projects measured, including the parts that didn&rsquo;t go to plan.</p>
-    <p class="feed-link"><a class="text-link" href="/notes/feed.xml">Subscribe with RSS</a></p>
+    <h1 class="page-title">Notes</h1>
+    <p class="page-dek">What my projects measured, including the parts that didn&rsquo;t go to plan.</p>
+    <p class="by"><a href="/notes/feed.xml">Subscribe with RSS</a></p>
   </div>
-  <div class="notes-index">
-    {notes_list_html(level=2)}
-  </div>
+  {notes_list_html(level=2)}
 </main>
 """ + footer()
 

@@ -7,7 +7,7 @@
 <meta name="description" content="Why LLM decode on my RTX 4060 is limited by kernel launches, not memory bandwidth, and what I changed once I knew.">
 <link rel="canonical" href="https://aadityakumawat.me/notes/gpu-waiting-not-working/">
 <meta name="author" content="Aaditya Kumawat">
-<meta name="theme-color" content="#f1f1ef">
+<meta name="theme-color" content="#e8ede4">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Aaditya Kumawat">
 <meta property="og:title" content="My GPU was waiting, not working | Aaditya Kumawat">
@@ -25,42 +25,31 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/atom+xml" title="Notes by Aaditya Kumawat" href="/notes/feed.xml">
 <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=7">
+<script>document.documentElement.classList.add("js");try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<link rel="stylesheet" href="/assets/css/site.css?v=8">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"My GPU was waiting, not working","description":"Why LLM decode on my RTX 4060 is limited by kernel launches, not memory bandwidth, and what I changed once I knew.","datePublished":"2026-10-05","author":{"@type":"Person","name":"Aaditya Kumawat","url":"https://aadityakumawat.me/"},"mainEntityOfPage":"https://aadityakumawat.me/notes/gpu-waiting-not-working/"}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header wrap" id="top">
-  <a class="logo" href="/" aria-label="Aaditya Kumawat, home">ak<span class="logo-dot"></span></a>
-  <nav class="nav" aria-label="Main">
-    <a href="/#now">Now</a>
-    <a href="/#experience">Experience</a>
-    <a href="/#work">Work</a>
-    <a href="/#about">About</a>
-    <a href="/#contact">Contact</a>
-  </nav>
+<header class="site-header">
+  <a class="logo" href="/" aria-label="Aaditya Kumawat, home">Aaditya Kumawat</a>
+  <nav class="nav" aria-label="Main"><a href="/#work">Work</a><a href="/#now">Now</a><a href="/#experience">Experience</a><a href="/#notes">Notes</a><a href="/#about">About</a><a href="/#contact">Contact</a></nav>
   <div class="header-actions">
-    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.7a6.3 6.3 0 0 1 0 12.6z" fill="currentColor"/></svg></button>
-    <a class="btn btn-sm btn-dl header-cv" href="/assets/Aaditya_Kumawat_CV.pdf" download aria-label="Download CV (PDF)"><span class="btn-label">Download CV</span><span class="btn-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9.5M4.2 7.8 8 11.6l3.8-3.8M3 14.2h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.7a6.3 6.3 0 0 1 0 12.6z" fill="currentColor"/></svg></button>
+    <a class="btn btn-sm header-cv" href="/assets/Aaditya_Kumawat_CV.pdf" download>Download CV</a>
+    <button class="icon-btn menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6.5h16M2 13.5h16" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
   </div>
 </header>
+<nav class="menu" id="menu" popover aria-label="Menu"><a href="/#work">Work</a><a href="/#now">Now</a><a href="/#experience">Experience</a><a href="/#notes">Notes</a><a href="/#about">About</a><a href="/#contact">Contact</a><a href="/assets/Aaditya_Kumawat_CV.pdf" download>Download CV</a></nav>
 
-<main id="main" class="wrap">
-  <div class="cs-head">
+<main id="main" class="page-note">
+  <div class="page-top wrap">
     <a class="back" href="/notes/"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.5 8H3M7 4 3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> All notes</a>
-    <h1 class="art-title"><span style="view-transition-name: vt-gpu-waiting-not-working">My GPU was waiting, not working</span></h1>
-    <p class="cs-summary">Why LLM decode on my RTX 4060 is limited by kernel launches, not memory bandwidth, and what I changed once I knew.</p>
+    <h1 class="page-title" style="view-transition-name: vt-gpu-waiting-not-working">My GPU was waiting, not working</h1>
+    <p class="page-dek">Why LLM decode on my RTX 4060 is limited by kernel launches, not memory bandwidth, and what I changed once I knew.</p>
+    <p class="by"><time datetime="2026-10-05">5 October 2026</time>. 4 min read. From <a href="/work/nanoserve/">nanoserve</a>.</p>
   </div>
-  <div class="art">
-    <aside class="art-aside">
-      <dl>
-        <div><dt>Published</dt><dd><time datetime="2026-10-05">5 October 2026</time></dd></div>
-        <div><dt>Reading time</dt><dd>4 min</dd></div>
-        <div><dt>Project</dt><dd><a class="text-link" href="/work/nanoserve/">nanoserve</a></dd></div>
-      </dl>
-    </aside>
-    <article class="art-body">
+  <article class="prose wrap">
 
 <p class="lead">The standard advice about LLM inference is that decoding is limited by memory bandwidth. Every new token means reading all of the model&rsquo;s weights from GPU memory, so the speed limit is how fast you can stream bytes. I built nanoserve, an inference server written from scratch, expecting to optimise for exactly that. The first careful measurement said I was optimising the wrong thing.</p>
 
@@ -91,7 +80,7 @@
 <div class="tbl"><table><thead><tr><th>Change</th><th>Why it mattered here</th></tr></thead><tbody><tr><td>RoPE cos/sin computed once per step</td><td>Positions are the same in all 24 layers; the old code built 48 identical tensors per step</td></tr><tr><td>Fused RMSNorm</td><td>Replaced an 8-kernel hand-written norm used at 48 places per step</td></tr><tr><td>Grouped-query attention inside SDPA</td><td>Stopped materialising a 7&times; expanded copy of K and V</td></tr><tr><td>One pinned host-to-device copy for step metadata</td><td>Was six separate small transfers per step</td></tr></tbody></table></div>
 <p>Together with a faster way of mapping tokens to cache slots, these took the batch-1 step from 33.7 ms to 28.2 ms, 16% faster.</p>
 <p>Then the fused Triton paged-attention kernel replaced about ten ops per layer with one. Device ops per step fell from 1,014 to 682, GPU utilisation at batch 32 rose from 23% to 36%, and nanoserve clearly beat eager transformers for the first time: 1.23&times; at batch 8.</p>
-<figure class="cs-figure"><img src="/assets/img/nanoserve-kernel.webp" width="1540" height="588" alt="Left: attention time against context length for the torch and Triton backends. Right: the Triton kernel's speed-up, falling from about 12 times at short context to about 2 to 4 times at 4096 tokens." loading="lazy" decoding="async"><figcaption>The kernel&rsquo;s speed-up shrinks as context grows, which surprised me. At batch 1 the torch path takes about the same time at every context length, because it is paying for ten kernel launches, not for the data.</figcaption></figure>
+<figure class="fig"><img src="/assets/img/nanoserve-kernel.webp" width="1540" height="588" alt="Left: attention time against context length for the torch and Triton backends. Right: the Triton kernel's speed-up, falling from about 12 times at short context to about 2 to 4 times at 4096 tokens." loading="lazy" decoding="async"><figcaption>The kernel&rsquo;s speed-up shrinks as context grows, which surprised me. At batch 1 the torch path takes about the same time at every context length, because it is paying for ten kernel launches, not for the data.</figcaption></figure>
 
 <h2>Four measurements that lied first</h2>
 <p>Before any of these numbers could be trusted, four bugs in the measurement itself had to go. Each one produced a plausible-looking wrong answer.</p>
@@ -110,15 +99,16 @@
 <h2>The takeaway</h2>
 <p>Measure the shape of the bottleneck on your own hardware before optimising for it. &ldquo;Decode is memory-bound&rdquo; may well hold for a large model on a datacenter GPU. For a 0.5B model on a laptop GPU, the real step took four to five times longer than the memory floor, and the gap was all launch overhead.</p>
 
-    </article>
-  </div>
-  <a class="next" href="/notes/gaussian-blur-beat-my-method/"><span class="next-label">Next note</span><span class="next-title"><span style="view-transition-name: vt-gaussian-blur-beat-my-method">A Gaussian blur beat my method</span></span></a>
+  </article>
+  <a class="next" href="/notes/gaussian-blur-beat-my-method/"><span class="wrap"><span>Next note</span><b style="view-transition-name: vt-gaussian-blur-beat-my-method">A Gaussian blur beat my method</b></span></a>
 </main>
-<footer class="site-footer wrap">
+<footer class="site-footer" data-footer>
   <span>&copy; <span data-year>2026</span> Aaditya Kumawat</span>
-  <span>New Delhi, <span class="num" data-clock data-short>IST</span></span>
-  <span><a href="/notes/">Notes</a> &nbsp; <a href="https://github.com/AadityaK21">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/aaditya-kumawat-9588012b2/">LinkedIn</a> &nbsp; <a href="#top">Back to top</a></span>
+  <span>New Delhi, <span class="num" data-clock>IST</span></span>
+  <span class="foot-links"><a href="/notes/">Notes</a> <a href="https://github.com/AadityaK21">GitHub</a> <a href="https://www.linkedin.com/in/aaditya-kumawat-9588012b2/">LinkedIn</a> <a href="#top">Back to top</a></span>
 </footer>
-<script src="/assets/js/site.js?v=7" defer></script>
+<script src="/assets/js/field-data.js?v=8" defer></script>
+<script src="/assets/js/field.js?v=8" defer></script>
+<script src="/assets/js/site.js?v=8" defer></script>
 </body>
 </html>

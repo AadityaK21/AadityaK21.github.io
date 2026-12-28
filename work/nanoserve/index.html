@@ -7,7 +7,7 @@
 <meta name="description" content="nanoserve is an LLM inference server written from scratch: paged KV cache, continuous batching, a fused Triton attention kernel and INT4/INT8 quantization. 1.65x throughput and 12x lower p99 TTFT over static batching.">
 <link rel="canonical" href="https://aadityakumawat.me/work/nanoserve/">
 <meta name="author" content="Aaditya Kumawat">
-<meta name="theme-color" content="#f1f1ef">
+<meta name="theme-color" content="#e8ede4">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Aaditya Kumawat">
 <meta property="og:title" content="nanoserve: LLM inference server from scratch | Aaditya Kumawat">
@@ -25,34 +25,36 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/atom+xml" title="Notes by Aaditya Kumawat" href="/notes/feed.xml">
 <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=7">
+<script>document.documentElement.classList.add("js");try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<link rel="stylesheet" href="/assets/css/site.css?v=8">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header wrap" id="top">
-  <a class="logo" href="/" aria-label="Aaditya Kumawat, home">ak<span class="logo-dot"></span></a>
-  <nav class="nav" aria-label="Main">
-    <a href="/#now">Now</a>
-    <a href="/#experience">Experience</a>
-    <a href="/#work">Work</a>
-    <a href="/#about">About</a>
-    <a href="/#contact">Contact</a>
-  </nav>
+<header class="site-header">
+  <a class="logo" href="/" aria-label="Aaditya Kumawat, home">Aaditya Kumawat</a>
+  <nav class="nav" aria-label="Main"><a href="/#work">Work</a><a href="/#now">Now</a><a href="/#experience">Experience</a><a href="/#notes">Notes</a><a href="/#about">About</a><a href="/#contact">Contact</a></nav>
   <div class="header-actions">
-    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.7a6.3 6.3 0 0 1 0 12.6z" fill="currentColor"/></svg></button>
-    <a class="btn btn-sm btn-dl header-cv" href="/assets/Aaditya_Kumawat_CV.pdf" download aria-label="Download CV (PDF)"><span class="btn-label">Download CV</span><span class="btn-icon"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9.5M4.2 7.8 8 11.6l3.8-3.8M3 14.2h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.7a6.3 6.3 0 0 1 0 12.6z" fill="currentColor"/></svg></button>
+    <a class="btn btn-sm header-cv" href="/assets/Aaditya_Kumawat_CV.pdf" download>Download CV</a>
+    <button class="icon-btn menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6.5h16M2 13.5h16" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
   </div>
 </header>
+<nav class="menu" id="menu" popover aria-label="Menu"><a href="/#work">Work</a><a href="/#now">Now</a><a href="/#experience">Experience</a><a href="/#notes">Notes</a><a href="/#about">About</a><a href="/#contact">Contact</a><a href="/assets/Aaditya_Kumawat_CV.pdf" download>Download CV</a></nav>
 
-<main id="main" class="wrap">
-  <div class="cs-head">
-    <a class="back" href="/#work"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.5 8H3M7 4 3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> All work</a>
-    <h1 class="cs-title"><span style="view-transition-name: vt-nanoserve">nanoserve</span></h1>
-    <p class="cs-summary">An LLM inference server written from scratch, with no vLLM or TGI underneath. Built to find out where serving time actually goes.</p>
-    <dl class="cs-meta"><div><dt>When</dt><dd>Jun&ndash;Jul 2026</dd></div><div><dt>What</dt><dd>Self-led project</dd></div><div><dt>Stack</dt><dd>PyTorch, Triton, CUDA</dd></div><div><dt>Links</dt><dd><a href="https://github.com/AadityaK21/nanoserve">Code on GitHub</a></dd></div></dl>
+<main id="main">
+  <div class="ink cs-top" data-ink>
+    <div class="wrap cs-top-in">
+      <div>
+        <a class="back" href="/#p-nanoserve"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.5 8H3M7 4 3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> All work</a>
+        <h1 class="page-title" style="view-transition-name: vt-nanoserve">nanoserve</h1>
+        <p class="page-dek">An LLM inference server written from scratch, with no vLLM or TGI underneath. Built to find out where serving time actually goes.</p>
+      </div>
+      <figure><div class="slot " data-form="nanoserve" role="img" aria-label="Twelve lanes of requests. The top six have idle gaps, the bottom six are always full."></div></figure>
+    </div>
+    <div class="wrap"><dl class="cs-meta"><div><dt>When</dt><dd>Jun&ndash;Jul 2026</dd></div><div><dt>What</dt><dd>Self-led project</dd></div><div><dt>Stack</dt><dd>PyTorch, Triton, CUDA</dd></div><div><dt>Links</dt><dd><a href="https://github.com/AadityaK21/nanoserve">Code on GitHub</a></dd></div></dl></div>
   </div>
-  <div class="cs-hero-visual "><div class="bars" role="img" aria-label="Output throughput: static batching 61.0 tokens per second, nanoserve 100.4. p99 time to first token: static batching 60.8 seconds, nanoserve 5.2 seconds.">
+  <div class="wrap">
+    <div class="cs-visual "><div class="bars" role="img" aria-label="Output throughput: static batching 61.0 tokens per second, nanoserve 100.4. p99 time to first token: static batching 60.8 seconds, nanoserve 5.2 seconds.">
   <div>
     <p class="bars-h">Output throughput <span>tokens/s, higher is better</span></p>
     <div class="bar"><span>Static batching</span><span class="bar-track" style="--w:50.6%"><span class="bar-fill"></span><span class="bar-val">61.0</span></span></div>
@@ -65,10 +67,10 @@
   </div>
   <p class="bars-note">RTX 4060 Laptop (8 GB), Qwen2.5-0.5B-Instruct in fp16, 32 concurrent requests with lognormal lengths.</p>
 </div></div>
-  <section class="cs-section"><h2>Why it exists</h2><div class="cs-body">
+    <section class="cs-section" id="why-it-exists"><h2>Why it exists</h2><div class="cs-body">
 <p>One request through a small model is fast. Serving is where the systems work is: hundreds of requests arrive with very different prompt and output lengths, GPU memory is finite, and you are judged on the slowest 1%, not the average.</p>
 <p>Three things dominate. Memory is the constraint, not compute. The batch must never go stale, because a static batch of 32 spends most of its life as a batch of one while it waits for the longest sequence. And smaller weights buy more room for concurrent requests.</p>
-</div></section><section class="cs-section"><h2>What I built</h2><div class="cs-body">
+</div></section><section class="cs-section" id="what-i-built"><h2>What I built</h2><div class="cs-body">
 <ul>
 <li><strong>Paged KV cache.</strong> A block allocator and per-sequence block tables, so wasted memory is bounded to less than one block per sequence.</li>
 <li><strong>Continuous batching.</strong> A scheduler that re-decides the batch every step, with a token budget, chunked prefill and preemption by recompute.</li>
@@ -78,19 +80,22 @@
 <li><strong>A benchmark harness</strong> with realistic lognormal traffic. vLLM runs the identical workload in a separate environment as an outside yardstick.</li>
 </ul>
 <p>The scheduler and block manager import no torch, so the bookkeeping bugs that hurt most in a serving engine are caught in fast CPU unit tests. The project has 92 tests.</p>
-</div></section><section class="cs-section"><h2>Results</h2><div class="cs-body"><dl class="cs-facts"><div><dt>output throughput over the best static batching (61.0 to 100.4 tokens/s)</dt><dd>1.65&times;</dd></div><div><dt>lower p99 time to first token (60.8 s to 5.2 s)</dt><dd>12&times;</dd></div><div><dt>speed-up of the Triton kernel over gather + SDPA, depending on batch and context</dt><dd>2.1&ndash;12.5&times;</dd></div><div><dt>of decode time is launch overhead on this GPU, measured with a roofline probe</dt><dd>~80%</dd></div></dl><figure class="cs-figure"><img src="/assets/img/nanoserve-throughput.webp" width="1540" height="588" alt="Two charts of output tokens per second against batch size. Static batching rises with batch size but stays well below the continuous batching line in both the skewed and uniform workloads." loading="lazy" decoding="async"><figcaption>Continuous batching against static batching at batch sizes 1 to 16. The gap is widest on skewed lengths, which is what real traffic looks like.</figcaption></figure><figure class="cs-figure"><img src="/assets/img/nanoserve-kernel.webp" width="1540" height="588" alt="Left: attention time against context length for torch and Triton backends at batch 1, 8 and 32. Right: Triton speed-up against context length, falling from about 12 times at short context to about 2 to 4 times at 4096 tokens." loading="lazy" decoding="async"><figcaption>The kernel&rsquo;s speed-up shrinks with context at batch 1. That contradicted my prediction, and the raw timings explain why: at small batch the torch path is bound by kernel launches, not by memory traffic.</figcaption></figure>
+</div></section><section class="cs-section" id="results"><h2>Results</h2><div class="cs-body"><dl class="cs-facts"><div><dt>output throughput over the best static batching (61.0 to 100.4 tokens/s)</dt><dd>1.65&times;</dd></div><div><dt>lower p99 time to first token (60.8 s to 5.2 s)</dt><dd>12&times;</dd></div><div><dt>speed-up of the Triton kernel over gather + SDPA, depending on batch and context</dt><dd>2.1&ndash;12.5&times;</dd></div><div><dt>of decode time is launch overhead on this GPU, measured with a roofline probe</dt><dd>~80%</dd></div></dl><figure class="fig"><img src="/assets/img/nanoserve-throughput.webp" width="1540" height="588" alt="Two charts of output tokens per second against batch size. Static batching rises with batch size but stays well below the continuous batching line in both the skewed and uniform workloads." loading="lazy" decoding="async"><figcaption>Continuous batching against static batching at batch sizes 1 to 16. The gap is widest on skewed lengths, which is what real traffic looks like.</figcaption></figure><figure class="fig"><img src="/assets/img/nanoserve-kernel.webp" width="1540" height="588" alt="Left: attention time against context length for torch and Triton backends at batch 1, 8 and 32. Right: Triton speed-up against context length, falling from about 12 times at short context to about 2 to 4 times at 4096 tokens." loading="lazy" decoding="async"><figcaption>The kernel&rsquo;s speed-up shrinks with context at batch 1. That contradicted my prediction, and the raw timings explain why: at small batch the torch path is bound by kernel launches, not by memory traffic.</figcaption></figure>
 <p>p99 end-to-end latency fell from 110.8 s to 65.4 s. The finding that decode is mostly launch-overhead bound, not memory-bandwidth bound, inverts the usual advice and drove the optimisations that followed.</p>
-</div></section><section class="cs-section"><h2>What the numbers don&rsquo;t say</h2><div class="cs-body">
+</div></section><section class="cs-section" id="what-the-numbers-dont-say"><h2>What the numbers don&rsquo;t say</h2><div class="cs-body">
 <p class="note">Everything is measured on one laptop GPU (RTX 4060, 8 GB) with one small model (Qwen2.5-0.5B-Instruct, fp16). The first four attempts at one measurement gave wrong but plausible numbers, from GPU clock ramp-up to double-counted kernels. The report keeps those bugs and their fixes on record.</p>
-<p>Against vLLM in its strongest configuration on the same GPU, nanoserve reaches 0.32&times; of its throughput. Most of that gap is launch overhead that CUDA graphs would remove. The full story of finding that bottleneck is in the note <a class="text-link" href="/notes/gpu-waiting-not-working/">My GPU was waiting, not working</a>.</p>
+<p>Against vLLM in its strongest configuration on the same GPU, nanoserve reaches 0.32&times; of its throughput. Most of that gap is launch overhead that CUDA graphs would remove. The full story of finding that bottleneck is in the note <a href="/notes/gpu-waiting-not-working/">My GPU was waiting, not working</a>.</p>
 </div></section>
-  <a class="next" href="/work/sextant/"><span class="next-label">Next project</span><span class="next-title"><span style="view-transition-name: vt-sextant">Sextant</span></span></a>
+  </div>
+  <a class="next" href="/work/sextant/"><span class="wrap"><span>Next project</span><b style="view-transition-name: vt-sextant">Sextant</b></span></a>
 </main>
-<footer class="site-footer wrap">
+<footer class="site-footer" data-footer>
   <span>&copy; <span data-year>2026</span> Aaditya Kumawat</span>
-  <span>New Delhi, <span class="num" data-clock data-short>IST</span></span>
-  <span><a href="/notes/">Notes</a> &nbsp; <a href="https://github.com/AadityaK21">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/aaditya-kumawat-9588012b2/">LinkedIn</a> &nbsp; <a href="#top">Back to top</a></span>
+  <span>New Delhi, <span class="num" data-clock>IST</span></span>
+  <span class="foot-links"><a href="/notes/">Notes</a> <a href="https://github.com/AadityaK21">GitHub</a> <a href="https://www.linkedin.com/in/aaditya-kumawat-9588012b2/">LinkedIn</a> <a href="#top">Back to top</a></span>
 </footer>
-<script src="/assets/js/site.js?v=7" defer></script>
+<script src="/assets/js/field-data.js?v=8" defer></script>
+<script src="/assets/js/field.js?v=8" defer></script>
+<script src="/assets/js/site.js?v=8" defer></script>
 </body>
 </html>

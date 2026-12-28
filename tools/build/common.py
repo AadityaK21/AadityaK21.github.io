@@ -6,13 +6,18 @@ LINKEDIN = "https://www.linkedin.com/in/aaditya-kumawat-9588012b2/"
 CODEFORCES = "https://codeforces.com/profile/codeleon"
 ORCID = "https://orcid.org/0009-0001-2877-2219"
 CV = "/assets/Aaditya_Kumawat_CV.pdf"
-VERSION = "7"
+VERSION = "8"
 
 ARROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 DOWN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9.5M4.2 7.8 8 11.6l3.8-3.8M3 14.2h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 COPY = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.2" y="5.2" width="8.3" height="8.3" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.8 3.4V3.2a1.2 1.2 0 0 0-1.2-1.2H3.6a1.2 1.2 0 0 0-1.2 1.2v6a1.2 1.2 0 0 0 1.2 1.2h.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
 THEME = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.7a6.3 6.3 0 0 1 0 12.6z" fill="currentColor"/></svg>'
 BACK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.5 8H3M7 4 3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
+
+MENU = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6.5h16M2 13.5h16" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
+
+NAV = [("work", "Work"), ("now", "Now"), ("experience", "Experience"), ("notes", "Notes"), ("about", "About"), ("contact", "Contact")]
 
 
 def head(title, desc, path, extra="", og="/og.png"):
@@ -26,7 +31,7 @@ def head(title, desc, path, extra="", og="/og.png"):
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
 <meta name="author" content="Aaditya Kumawat">
-<meta name="theme-color" content="#f1f1ef">
+<meta name="theme-color" content="#e8ede4">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Aaditya Kumawat">
 <meta property="og:title" content="{title}">
@@ -44,7 +49,7 @@ def head(title, desc, path, extra="", og="/og.png"):
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/atom+xml" title="Notes by Aaditya Kumawat" href="/notes/feed.xml">
 <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script>try{{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}}catch(e){{}}</script>
+<script>document.documentElement.classList.add("js");try{{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}}catch(e){{}}</script>
 <link rel="stylesheet" href="/assets/css/site.css?v={VERSION}">
 {extra}</head>
 <body>
@@ -54,29 +59,33 @@ def head(title, desc, path, extra="", og="/og.png"):
 
 def header(home=False):
     pre = "" if home else "/"
-    return f"""<header class="site-header wrap" id="top">
-  <a class="logo" href="/" aria-label="Aaditya Kumawat, home">ak<span class="logo-dot"></span></a>
-  <nav class="nav" aria-label="Main">
-    <a href="{pre}#now">Now</a>
-    <a href="{pre}#experience">Experience</a>
-    <a href="{pre}#work">Work</a>
-    <a href="{pre}#about">About</a>
-    <a href="{pre}#contact">Contact</a>
-  </nav>
+    links = "".join(f'<a href="{pre}#{i}">{t}</a>' for i, t in NAV)
+    return f"""<header class="site-header">
+  <a class="logo" href="/" aria-label="Aaditya Kumawat, home">Aaditya Kumawat</a>
+  <nav class="nav" aria-label="Main">{links}</nav>
   <div class="header-actions">
-    <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode">{THEME}</button>
-    <a class="btn btn-sm btn-dl header-cv" href="{CV}" download aria-label="Download CV (PDF)"><span class="btn-label">Download CV</span><span class="btn-icon">{DOWN}</span></a>
+    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode">{THEME}</button>
+    <a class="btn btn-sm header-cv" href="{CV}" download>Download CV</a>
+    <button class="icon-btn menu-btn" type="button" popovertarget="menu" aria-label="Menu">{MENU}</button>
   </div>
 </header>
+<nav class="menu" id="menu" popover aria-label="Menu">{links}<a href="{CV}" download>Download CV</a></nav>
 """
 
 
+def slot(form, label, cls=""):
+    """An empty box that assets/js/field.js draws a shape into."""
+    return f'<div class="slot {cls}" data-form="{form}" role="img" aria-label="{label}"></div>'
+
+
 def footer():
-    return f"""<footer class="site-footer wrap">
+    return f"""<footer class="site-footer" data-footer>
   <span>&copy; <span data-year>2026</span> Aaditya Kumawat</span>
-  <span>New Delhi, <span class="num" data-clock data-short>IST</span></span>
-  <span><a href="/notes/">Notes</a> &nbsp; <a href="{GITHUB}">GitHub</a> &nbsp; <a href="{LINKEDIN}">LinkedIn</a> &nbsp; <a href="#top">Back to top</a></span>
+  <span>New Delhi, <span class="num" data-clock>IST</span></span>
+  <span class="foot-links"><a href="/notes/">Notes</a> <a href="{GITHUB}">GitHub</a> <a href="{LINKEDIN}">LinkedIn</a> <a href="#top">Back to top</a></span>
 </footer>
+<script src="/assets/js/field-data.js?v={VERSION}" defer></script>
+<script src="/assets/js/field.js?v={VERSION}" defer></script>
 <script src="/assets/js/site.js?v={VERSION}" defer></script>
 </body>
 </html>
