@@ -5,6 +5,7 @@ import sources
 from sources import stat, inline
 import pages
 import notes
+import quick
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
@@ -97,8 +98,8 @@ index = head(
           <p class="hero-sub">Third-year engineering student at IIT Delhi and research intern at Aalborg University. Looking for an ML, software or research internship for <b>summer 2027</b>.</p>
           <p class="actions">
             <a class="btn" href="#work">See my work</a>
-            <a class="btn btn-line" href="mailto:{EMAIL}">Email me</a>
-            <a class="link" href="{CV}" download>Download CV</a>
+            <a class="btn btn-line" href="/quick/" title="Everything on one page, no animation">Quick view<span class="if-wide">, no animation</span></a>
+            <span class="pair"><a class="link" href="mailto:{EMAIL}">Email me</a><a class="link" href="{CV}" download>Download CV</a></span>
           </p>
         </div>
       </div>
@@ -297,10 +298,12 @@ write("index.html", index)
 
 for path, html in pages.build():
     write(path, html)
+for path, html in quick.build():
+    write(path, html)
 for path, html in notes.build_notes():
     write(path, html)
 
-urls = ["/", "/work/nanoserve/", "/work/sextant/", "/work/legal-audio/", "/work/company-hub/", "/work/st-bemd/", "/notes/"] + [f"/notes/{n['slug']}/" for n in notes.NOTES]
+urls = ["/", "/quick/", "/work/nanoserve/", "/work/sextant/", "/work/legal-audio/", "/work/company-hub/", "/work/st-bemd/", "/notes/"] + [f"/notes/{n['slug']}/" for n in notes.NOTES]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>2026-12-28</lastmod></url>\n" for u in urls) + "</urlset>\n"
 write("sitemap.xml", sm)
 print("sitemap", len(urls))

@@ -11,6 +11,7 @@ Behind every page is one pool of black liquid metal, simulated and drawn live on
 | Path | What it is |
 |---|---|
 | `index.html` | Home page: hero, work, now, experience, what I'm looking for, notes, about and recognition, contact |
+| `quick/index.html` | Quick view: the whole portfolio on one still page, no liquid and no animation. On a laptop it fits on one screen |
 | `work/<project>/index.html` | One case study per project (sextant, nanoserve, legal-audio, st-bemd, company-hub) |
 | `404.html` | Not-found page |
 | `assets/css/site.css` | All styles. Colours, fonts and spacing are tokens at the top of the file |
@@ -31,7 +32,7 @@ Behind every page is one pool of black liquid metal, simulated and drawn live on
 
 ## Editing
 
-The HTML is generated. Edit the content in `tools/build/` (`build.py` for the home page, `sources.py` for every number and its slip, `pages.py` for case studies, `notes.py` for notes, `common.py` for the head, header, footer and contact details), then run:
+The HTML is generated. Edit the content in `tools/build/` (`build.py` for the home page, `quick.py` for the quick view, `sources.py` for every number and its slip, `pages.py` for case studies, `notes.py` for notes, `common.py` for the head, header, footer and contact details), then run:
 
 ```
 python3 tools/build/build.py

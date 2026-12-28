@@ -6,7 +6,7 @@ LINKEDIN = "https://www.linkedin.com/in/aaditya-kumawat-9588012b2/"
 CODEFORCES = "https://codeforces.com/profile/codeleon"
 ORCID = "https://orcid.org/0009-0001-2877-2219"
 CV = "/assets/Aaditya_Kumawat_CV.pdf"
-VERSION = "14"
+VERSION = "15"
 THEME_FIRST = "dark"  # what a new visitor sees: "dark" (black metal) or "light" (white porcelain)
 
 ARROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -21,7 +21,7 @@ MENU = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6.5h16M2 13.5h16
 NAV = [("work", "Work"), ("now", "Now"), ("experience", "Experience"), ("notes", "Notes"), ("about", "About"), ("contact", "Contact")]
 
 
-def head(title, desc, path, extra="", og="/og.jpg", cls=""):
+def head(title, desc, path, extra="", og="/og.jpg", cls="", liquid=True):
     url = SITE + path
     return f"""<!doctype html>
 <html lang="en" data-theme="{THEME_FIRST}">
@@ -55,7 +55,7 @@ def head(title, desc, path, extra="", og="/og.jpg", cls=""):
 {extra}</head>
 <body{f' class="{cls}"' if cls else ""}>
 <a class="skip" href="#main">Skip to content</a>
-<canvas class="liquid" aria-hidden="true"></canvas>
+{'<canvas class="liquid" aria-hidden="true"></canvas>' if liquid else ""}
 """
 
 
@@ -67,11 +67,12 @@ def header(home=False):
   <nav class="nav" aria-label="Main">{links}</nav>
   <div class="header-actions">
     <button class="lights" type="button" data-theme-toggle aria-label="Lights on: switch to the white theme">{THEME}<span>Lights on</span></button>
+    <a class="btn btn-sm btn-line header-quick" href="/quick/" title="Everything on one page, no animation">Quick view</a>
     <a class="btn btn-sm header-cv" href="{CV}" download>Download CV</a>
     <button class="icon-btn menu-btn" type="button" popovertarget="menu" aria-label="Menu">{MENU}</button>
   </div>
 </header>
-<nav class="menu" id="menu" popover aria-label="Menu">{links}<a href="{CV}" download>Download CV</a></nav>
+<nav class="menu" id="menu" popover aria-label="Menu">{links}<a class="menu-small" href="/quick/">Quick view, no animation</a><a class="menu-small" href="{CV}" download>Download CV</a></nav>
 """
 
 
