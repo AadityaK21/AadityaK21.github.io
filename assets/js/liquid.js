@@ -279,7 +279,7 @@
   // yaw and pitch in degrees; x, y shift the picture on the screen (-1 to 1)
   var CAMS = {
     print: { yaw: -18, pitch: 50, dist: 4.15, at: [0, 0.02, 0], x: 0, y: 0.21, dim: 1, warm: 0.55 },
-    macro: { yaw: -52, pitch: 17, dist: 1.5, at: [0.1, 0.05, 0.16], x: 0.12, y: 0.1, dim: 0.5, warm: 1, tight: 0.72, mid: [-0.16, -0.3] },
+    macro: { yaw: -52, pitch: 17, dist: 1.5, at: [0.1, 0.05, 0.16], x: 0.12, y: 0.1, dim: 0.36, warm: 1, tight: 0.72, mid: [-0.16, -0.3] },
     nanoserve: { yaw: 30, pitch: 44, dist: 5.4, at: [0, 0.03, 0], x: 0.44, y: 0.02, dim: 1, warm: 0.2 },
     sextant: { yaw: -32, pitch: 44, dist: 5.6, at: [0, 0.03, 0], x: -0.5, y: 0.04, dim: 1, warm: 0.2 },
     legal: { yaw: 24, pitch: 47, dist: 5.1, at: [0, 0.03, 0], x: 0.44, y: 0.04, dim: 1, warm: 0.15 },
@@ -295,7 +295,7 @@
     var turn = side && c.x && (side === "r") !== c.x > 0 ? -1 : 1; // the same shape, on the other side of the words
     // on a narrow screen the shape sits in the upper half, above the words
     return { yaw: c.yaw * turn * (narrow ? 0.8 : 1), pitch: narrow ? Math.max(c.pitch, 34) : c.pitch, dist: c.dist * (narrow ? clamp(1.05 + (tall - 1) * 0.62, 1, 1.75) : clamp(1.62 / (vw / vh), 0.92, 1.35)),
-      ax: c.at[0], ay: c.at[1], az: c.at[2], x: narrow ? 0 : c.x * turn, y: narrow ? (name === "calm" || name === "macro" ? c.y : 0.46) : c.y, dim: c.dim, warm: c.warm, wide: c.wide || 0, tight: c.tight || 0.12, mx: c.mid ? c.mid[0] : 0, my: c.mid ? c.mid[1] : 0 };
+      ax: c.at[0], ay: c.at[1], az: c.at[2], x: narrow ? 0 : c.x * turn, y: narrow ? (name === "calm" || name === "macro" ? c.y : 0.46) : c.y, dim: c.dim * (narrow && name === "macro" ? 0.66 : 1), warm: c.warm, wide: c.wide || 0, tight: c.tight || 0.12, mx: c.mid ? c.mid[0] : 0, my: c.mid ? c.mid[1] : 0 };
   };
   var blendPose = function (a, b, t) { var o = {}; for (var k in a) o[k] = mix(a[k], b[k], t); return o; };
   var eye = [0, 0, 0], VP = new Float32Array(16);
@@ -327,8 +327,10 @@
   var tops = [], ends = [], scroll = 0, speed = 0;
   var measure = function () { tops = stages.map(function (s) { return s.el.getBoundingClientRect().top + window.scrollY; }); ends = stages.map(function (s, i) { return i + 1 < stages.length ? tops[i + 1] : document.documentElement.scrollHeight; }); };
   var place = function () { // which two shapes, and how far between them
-    for (var i = stages.length - 1; i > 0 && tops[i] > scroll + vh * 0.94; i--);
-    var m = i === 0 ? 1 : clamp((scroll + vh * 0.94 - tops[i]) / (vh * 0.82), 0, 1);
+    // the pool goes flat before any reading text arrives, so it starts earlier
+    var lead = function (s) { return s.name === "calm" ? 1.3 : 0.94; };
+    for (var i = stages.length - 1; i > 0 && tops[i] > scroll + vh * lead(stages[i]); i--);
+    var m = i === 0 ? 1 : clamp((scroll + vh * lead(stages[i]) - tops[i]) / (vh * (stages[i].name === "calm" ? 0.62 : 0.82)), 0, 1);
     var A = stages[Math.max(0, i - 1)], B = stages[i];
     return { a: A.name, b: B.name, as: A.side, bs: B.side, m: m, i: i, held: clamp((scroll - tops[i]) / Math.max(1, ends[i] - tops[i] - vh), 0, 1), long: ends[i] - tops[i] < vh * 4 };
   };
