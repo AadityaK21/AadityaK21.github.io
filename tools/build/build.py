@@ -6,6 +6,7 @@ from sources import stat, inline
 import pages
 import notes
 import quick
+import trace_print
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
@@ -89,6 +90,7 @@ index = head(
 ) + header(home=True) + f"""
 <main id="main">
   <section class="hero" data-stage="print" aria-label="Introduction">
+    {trace_print.svg()}
     <div class="pad" data-hold></div>
     <div class="hero-in wrap">
       <h1 class="name" aria-label="Aaditya Kumawat"><span aria-hidden="true">{letters("Aaditya Kumawat")}</span></h1>
@@ -304,6 +306,6 @@ for path, html in notes.build_notes():
     write(path, html)
 
 urls = ["/", "/quick/", "/work/nanoserve/", "/work/sextant/", "/work/legal-audio/", "/work/company-hub/", "/work/st-bemd/", "/notes/"] + [f"/notes/{n['slug']}/" for n in notes.NOTES]
-sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>2026-12-28</lastmod></url>\n" for u in urls) + "</urlset>\n"
+sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>2026-12-29</lastmod></url>\n" for u in urls) + "</urlset>\n"
 write("sitemap.xml", sm)
 print("sitemap", len(urls))

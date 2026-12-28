@@ -96,6 +96,35 @@ FILM = """<!doctype html><html lang="en" class="js" data-theme="{theme}"><head><
 }})();
 </script></body></html>"""
 
+# The opening as liquid.js plays it on a first visit, for browsers without a
+# graphics card. It ends at the moment the "print" loop begins, on the same spot of
+# the screen, so one runs into the other. Every frame is three moments laid over
+# each other, the way a camera would see it.
+OPENING = {"open": (1600, 1000, 1440, 900, "null"), "open-tall": (480, 818, 720, 1226, "{yaw: -18, pitch: 50, dist: 6.77, x: 0, y: 0.51}")}
+OPEN_FOR = 4.4
+
+OPEN = """<!doctype html><html lang="en" class="js" data-theme="{theme}"><head><meta charset="utf-8"><link rel="stylesheet" href="/assets/css/site.css">
+<style>html,body{{margin:0;overflow:hidden}}.liquid{{opacity:1;width:{w}px;height:{h}px}}</style></head>
+<body><canvas class="liquid"></canvas><main data-stage="print" data-side=""></main>
+<script src="/assets/js/field-data.js"></script><script src="/assets/js/liquid.js"></script>
+<script>
+LIQUID.hand = true;
+(async function () {{
+  var c = document.querySelector("canvas"), pause = function (ms) {{ return new Promise(function (r) {{ setTimeout(r, ms); }}); }}, posts = [];
+  var o = document.createElement("canvas"), x = o.getContext("2d"); o.width = {pw}; o.height = {ph}; x.imageSmoothingQuality = "high";
+  var send = function (n, go, b) {{ return fetch("/_frame/{name}/" + String(n).padStart(4, "0"), {{ method: "POST", body: b }}).catch(function (e) {{ if (go > 20) throw e; return pause(100).then(function () {{ return send(n, go + 1, b); }}); }}); }};
+  var from = {start}; LIQUID.open(from, {pose});
+  while (!LIQUID.step(from, 1 / 1000)) await pause(100);
+  LIQUID.open(from, {pose});
+  for (var i = 0; i < {frames}; i++) {{
+    for (var k = 0; k < 3; k++) {{ LIQUID.step(from + (i + k / 3) / {fps}, 1 / 3 / {fps}); x.globalAlpha = 1 / (k + 1); x.drawImage(c, 0, 0, {pw}, {ph}); }}
+    posts.push(new Promise(function (r) {{ o.toBlob(r, "image/jpeg", 0.95); }}).then(send.bind(null, i, 0)));
+    if (posts.length > 7) await posts.shift(); else await pause(0);
+  }}
+  await Promise.all(posts); fetch("/_done/{name}");
+}})();
+</script></body></html>"""
+
 FROZEN = {"hub": 0.4, "sextant": 3.4, "legal": 15.5, "stbemd": 1.5, "speech": 2.6}  # the moment of its loop each shape is shown at
 
 ICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="{r}" fill="#000"/><g fill="none" stroke="#f5f4f0" stroke-width="6" stroke-linecap="round"><path d="M12 45V31a20 20 0 0 1 40 0v8"/><path d="M22 52V31a10 10 0 0 1 20 0v20"/><path d="M32 32v22" stroke="#ff4d12"/></g></svg>
@@ -194,9 +223,14 @@ def main():
 
     def film(shape, theme):
         name = f"film-{shape}-{theme}"
-        start, length = FILMS[shape]
-        frames = round((length + FADE) * FPS)
-        open(os.path.join(tmp, name + ".html"), "w", encoding="utf-8").write(FILM.format(name=name, shape=shape, theme=theme, start=start, length=length, frames=frames, fps=FPS))
+        if shape in OPENING:
+            w, h, pw, ph, pose = OPENING[shape]
+            page = OPEN.format(name=name, theme=theme, w=w, h=h, pw=pw, ph=ph, pose=pose, start=FILMS["print"][0] + FADE - OPEN_FOR, frames=round(OPEN_FOR * FPS), fps=FPS)
+        else:
+            start, length = FILMS[shape]
+            frames = round((length + FADE) * FPS)
+            page = FILM.format(name=name, shape=shape, theme=theme, start=start, length=length, frames=frames, fps=FPS)
+        open(os.path.join(tmp, name + ".html"), "w", encoding="utf-8").write(page)
         prof = tempfile.mkdtemp(prefix="film-")
         ch = subprocess.Popen([chrome(), "--headless=new", f"--user-data-dir={prof}", "--no-first-run", "--hide-scrollbars", "--enable-gpu", "--ignore-gpu-blocklist", "--force-device-scale-factor=1", "--window-size=1640,1200",
                                "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows",
@@ -208,9 +242,9 @@ def main():
             ch.kill()
             ch.wait()
             shutil.rmtree(prof, ignore_errors=True)
-        # the end fades into the beginning, so the loop has no seam
         out = os.path.join(R, "assets/film", shape + ("-light" if theme == "light" else "") + ".mp4")
-        body = f"split[a][b];[a]trim=end={FADE},setpts=PTS-STARTPTS[head];[b]trim=start={FADE},setpts=PTS-STARTPTS[body];[body][head]xfade=duration={FADE}:offset={length - FADE:.3f}"
+        # the end of a loop fades into its beginning, so there is no seam
+        body = "null" if shape in OPENING else f"split[a][b];[a]trim=end={FADE},setpts=PTS-STARTPTS[head];[b]trim=start={FADE},setpts=PTS-STARTPTS[body];[body][head]xfade=duration={FADE}:offset={length - FADE:.3f}"
         color = "scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,hqdn3d=1.5:1.5:4:4,format=yuv420p"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", os.path.join(tmp, name, "%04d.jpg"), "-filter_complex", f"[0:v]{color},{body},format=yuv420p[v]", "-map", "[v]", "-an",
                         "-c:v", "libx264", "-preset", "medium", "-crf", "28", "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", out], check=True)
@@ -218,7 +252,7 @@ def main():
 
     if "films" in want:
         os.makedirs(os.path.join(R, "assets/film"), exist_ok=True)
-        shapes = [s for s in FILMS if s in want] or list(FILMS)
+        shapes = [s for s in [*OPENING, *FILMS] if s in want] or [*OPENING, *FILMS]
         try:
             with cf.ThreadPoolExecutor(3) as ex:
                 for line in ex.map(lambda j: film(*j), [(s, t) for s in shapes for t in ("dark", "light")]):

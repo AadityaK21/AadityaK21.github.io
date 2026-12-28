@@ -28,7 +28,7 @@
     if (!a || a.pathname !== location.pathname || a.hash.length < 2) return;
     var to = document.getElementById(a.hash.slice(1));
     var far = !to || Math.abs(to.getBoundingClientRect().top) > window.innerHeight * 1.8; // "#top" has no element
-    root.style.scrollBehavior = far || calm.matches ? "auto" : "smooth";
+    root.style.scrollBehavior = far || calm.matches || root.classList.contains("menu-open") ? "auto" : "smooth";
   });
 
   /* ---- Letters, numbers and lines that move ----
@@ -72,6 +72,9 @@
       var seen = new IntersectionObserver(function (list) {
         list.forEach(function (e) { if (e.isIntersecting) { e.target.classList.remove("wait"); seen.unobserve(e.target); } });
       }, { threshold: 0.35 });
+      var drawn = new IntersectionObserver(function (list) {
+        list.forEach(function (e) { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.remove("wait"); drawn.unobserve(e.target); } });
+      }, { rootMargin: "0px 0px -9% 0px" });
       var later = function (el) { if (el.getBoundingClientRect().top > window.innerHeight * 0.9) el.classList.add("wait"); seen.observe(el); };
       all(".title[data-letters], .chapter-title [data-letters]").forEach(function (el) {
         // hold each word at its full width, so nothing below moves while the letters stretch
@@ -88,12 +91,21 @@
         io.observe(box);
       });
       all(".cs-facts").forEach(later);
+      // lists: the line draws across, then what stands under it comes up
+      all(".index li, .entry, .look li, .note-card, .facts div, .honors, .cs-section, .cs-meta, .next .wrap, .contact-in").forEach(function (el) {
+        if (el.getBoundingClientRect().top < window.innerHeight * 0.92) return;
+        if (el.matches(".look li")) { var all_ = document.createElement("div"); while (el.firstChild) all_.appendChild(el.firstChild); el.appendChild(all_); } // its words are loose, so they move as one
+        var parts = el.matches(".entry") ? all(".entry-head > *, .entry-body > *", el) : el.matches(".honors") ? all("li", el) : el.matches(".cs-section") ? all(":scope > h2", el) : el.matches(".contact-in") ? all(".say, .email, .contact-row > *", el) : el.matches(".index li") ? all("a > *", el) : Array.prototype.slice.call(el.children);
+        parts.forEach(function (k, i) { k.classList.add("rise"); k.style.setProperty("--d", (0.08 + Math.min(i, 6) * 0.07).toFixed(2) + "s"); });
+        el.classList.add("draws", "wait");
+        drawn.observe(el);
+      });
     });
   }
 
   // a project taller than the screen is held by its last line, not its first
   var holds = all(".chapter-in");
-  var hold = function () { holds.forEach(function (el) { el.style.top = Math.min(0, window.innerHeight - el.offsetHeight) + "px"; }); };
+  var hold = function () { holds.forEach(function (el) { el.style.top = "min(0px, 100vh - " + el.offsetHeight + "px)"; el.style.top = "min(0px, 100svh - " + el.offsetHeight + "px)"; }); };
   hold();
   window.addEventListener("resize", hold);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(hold);
@@ -159,20 +171,142 @@
     }
   }
 
-  /* ---- Phone menu ---- */
-  var menu = document.getElementById("menu");
-  if (menu && menu.showPopover) {
-    var x = document.createElement("button");
-    x.type = "button";
-    x.className = "icon-btn menu-close";
-    x.setAttribute("aria-label", "Close menu");
-    x.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 3.5l13 13M16.5 3.5l-13 13" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-    x.addEventListener("click", function () { menu.hidePopover(); });
-    menu.insertBefore(x, menu.firstChild);
-    all("a", menu).forEach(function (a) { a.addEventListener("click", function () { menu.hidePopover(); }); });
+  /* ---- Buttons fill from where they are touched ---- */
+  var spot = function (e) {
+    var b = e.target.closest && e.target.closest(".btn");
+    if (!b || (e.type === "pointerout" && b.contains(e.relatedTarget)) || (e.type === "pointerover" && b.contains(e.relatedTarget))) return;
+    var r = b.getBoundingClientRect();
+    b.style.setProperty("--x", (e.clientX - r.left).toFixed(0) + "px"); b.style.setProperty("--y", (e.clientY - r.top).toFixed(0) + "px");
+  };
+  ["pointerover", "pointerout", "pointerdown"].forEach(function (n) { document.addEventListener(n, spot, { passive: true }); });
+
+  /* ---- The list of work on a touch screen: there is nothing to hover with, so
+          whichever name is passing the middle of the screen takes its shape ---- */
+  var index = document.querySelector(".index");
+  if (index && moving && window.matchMedia("(hover: none)").matches) {
+    var names = all("a[data-show]", index), lead = null;
+    var pass = function () {
+      var box = index.getBoundingClientRect(), mid = window.innerHeight * 0.46, best = null, least = 1e9;
+      if (box.top < mid + 20 && box.bottom > mid - 20) names.forEach(function (a) { var r = a.getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - mid); if (d < least) { least = d; best = a; } });
+      if (best === lead) return;
+      if (lead) lead.classList.remove("on");
+      if (best) best.classList.add("on");
+      index.classList.toggle("live", !!best);
+      lead = best;
+      if (window.LIQUID && !root.classList.contains("menu-open")) window.LIQUID.show(best && best.getAttribute("data-show"));
+    };
+    window.addEventListener("scroll", pass, { passive: true });
+    pass();
+  }
+
+  /* ---- Phone menu ----
+     Molten metal wells up out of the button, runs across the screen and cools
+     to the colour of the page; closing it runs the same liquid back. One number,
+     t, says how far it has got, so it can turn round at any moment. */
+  var menu = document.getElementById("menu"), opener = document.querySelector(".menu-btn");
+  var pops = "showPopover" in HTMLElement.prototype;
+  if (menu && opener) {
+    var shut = menu.querySelector(".menu-close"), hot = all(".melt-hot", menu), skin = menu.querySelector(".melt-skin"), heat = menu.querySelector("radialGradient");
+    var rest = all("main, .site-header, .site-footer, .skip"), flow = 0, way = 0, turning = 0, was = 0, from = [0, 0], far = 1, lobes = [0, 0, 0, 0], watcher = null;
+    // the edge: a circle with fingers that reach out, swell and are caught up again
+    var edge = function (u) {
+      u = Math.max(0, Math.min(1, u));
+      if (!u) return "";
+      var R = far * (0.05 * Math.min(1, u * 12) + 1.17 * Math.pow(u, 1.5)), a = 0.34 * Math.sin(Math.PI * Math.pow(u, 0.7)), n = 132, p = [];
+      for (var i = 0; i < n; i++) {
+        var th = i / n * Math.PI * 2, w = th + 0.24 * Math.sin(3 * th + lobes[3]) + 0.09 * Math.sin(8 * th + lobes[1]); // uneven, so it never looks like a flower
+        var f = 0.62 * Math.sin(5 * w + lobes[0] + u * 1.2) + 0.5 * Math.min(1, u * 2.4) * Math.sin(11 * w + lobes[1] - u * 1.8) + 0.24 * Math.min(1, u * 1.6) * Math.sin(18 * w + lobes[2] + u * 2.4);
+        var k = R * (1 + a * f + 0.16 * a * Math.sin(th)); // and it runs a little faster downhill
+        p.push([from[0] + Math.cos(th) * k, from[1] + Math.sin(th) * k]);
+      }
+      var d = "";
+      for (i = 0; i < n; i++) { var c = p[i], e = p[(i + 1) % n], mx = ((c[0] + e[0]) / 2).toFixed(1), my = ((c[1] + e[1]) / 2).toFixed(1); d += (i ? "Q" + c[0].toFixed(1) + " " + c[1].toFixed(1) + " " : "M") + mx + " " + my; }
+      return d + "Q" + p[0][0].toFixed(1) + " " + p[0][1].toFixed(1) + " " + ((p[0][0] + p[1][0]) / 2).toFixed(1) + " " + ((p[0][1] + p[1][1]) / 2).toFixed(1) + "Z";
+    };
+    var pour = function () {
+      var d = edge(flow / 0.8);
+      hot.forEach(function (h) { h.setAttribute("d", d); });
+      skin.setAttribute("d", edge((flow - 0.2) / 0.8));
+      heat.setAttribute("r", Math.max(40, far * (0.06 + 1.42 * Math.pow(flow / 0.8, 1.5))).toFixed(0));
+    };
+    var gone = function () {
+      if (pops) { if (menu.matches(":popover-open")) menu.hidePopover(); } else menu.classList.remove("shown");
+    };
+    var turn = function (now) {
+      turning = 0;
+      flow = Math.max(0, Math.min(1, flow + way * Math.min(0.05, (now - was) / 1000) / (way > 0 ? 0.9 : 0.6))); was = now;
+      pour();
+      if (way > 0 && flow === 1) root.classList.add("menu-set");
+      else if (way < 0 && flow === 0) gone();
+      else turning = requestAnimationFrame(turn);
+    };
+    var go = function (to) {
+      way = to;
+      if (calm.matches) { flow = to > 0 ? 1 : 0; pour(); if (to < 0) gone(); return; }
+      if (!turning) { was = performance.now(); turning = requestAnimationFrame(turn); }
+    };
+    var here = function () { // which part of the page is behind the menu
+      var now = null;
+      all(".menu-list a").forEach(function (a) {
+        a.removeAttribute("aria-current");
+        var part = a.pathname === location.pathname && document.getElementById(a.hash.slice(1));
+        if (part && part.getBoundingClientRect().top < window.innerHeight * 0.5) now = a;
+      });
+      if (now) now.setAttribute("aria-current", "true");
+    };
+    var show = function () {
+      if (way > 0) return;
+      var b = opener.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+      from = b.width ? [b.left + b.width / 2, b.top + b.height / 2] : [W - 40, 30];
+      far = Math.hypot(Math.max(from[0], W - from[0]), Math.max(from[1], H - from[1])) * 1.04;
+      heat.setAttribute("cx", from[0]); heat.setAttribute("cy", from[1]);
+      lobes = lobes.map(function () { return Math.random() * 6.28; });
+      here();
+      if (pops) { if (!menu.matches(":popover-open")) menu.showPopover(); } else menu.classList.add("shown");
+      menu.offsetWidth; // so the letters start from below
+      menu.classList.add("open"); root.classList.add("menu-open");
+      opener.setAttribute("aria-expanded", "true");
+      rest.forEach(function (el) { el.inert = true; });
+      shut.focus({ preventScroll: true });
+      if (window.LIQUID) window.LIQUID.show("menu");
+      // Escape, and the back button on Android
+      if (window.CloseWatcher) try { watcher = new CloseWatcher(); watcher.onclose = function () { watcher = null; hide(); }; } catch (e) { watcher = null; }
+      go(1);
+    };
+    var hide = function (e) {
+      if (way < 1) return;
+      if (watcher) { watcher.onclose = null; watcher.destroy(); watcher = null; }
+      root.classList.remove("menu-set", "menu-open"); menu.classList.remove("open");
+      opener.setAttribute("aria-expanded", "false");
+      rest.forEach(function (el) { el.inert = false; });
+      if (!e || e.currentTarget === shut) opener.focus({ preventScroll: true });
+      if (window.LIQUID) window.LIQUID.show(null);
+      go(-1);
+    };
+    if (pops) menu.setAttribute("popover", "manual"); // it closes itself, so that it can be seen to
+    [opener, shut].forEach(function (b) { b.removeAttribute("popovertarget"); b.removeAttribute("popovertargetaction"); });
+    opener.setAttribute("aria-expanded", "false"); opener.setAttribute("aria-controls", "menu");
+    opener.addEventListener("click", show);
+    shut.addEventListener("click", hide);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && way > 0 && !watcher) hide(); });
+    all("a", menu).forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        if (a.pathname !== location.pathname || a.hasAttribute("download") || !(a.hash || a.pathname === "/")) return; // another page: the menu stays until it arrives
+        if (!a.hash) { e.preventDefault(); root.style.scrollBehavior = "auto"; window.scrollTo(0, 0); }
+        requestAnimationFrame(function () { requestAnimationFrame(function () { hide({}); }); }); // the page has jumped underneath by now
+      });
+    });
+    ["wheel", "touchmove"].forEach(function (n) { menu.addEventListener(n, function (e) { if (menu.scrollHeight <= menu.clientHeight + 1) e.preventDefault(); }, { passive: false }); });
+    window.matchMedia("(min-width: 1081px)").addEventListener("change", function (e) { if (e.matches) hide({}); });
+    window.addEventListener("pageshow", function (e) { if (e.persisted && way > 0) { hide({}); flow = 0; pour(); gone(); } });
   }
 
   /* ---- Number slips: open next to the number that was pressed ---- */
+  if (!pops) document.addEventListener("click", function (e) { // older phones have no popovers
+    var b = e.target.closest && e.target.closest('[popovertarget^="slip-"]');
+    all(".slip.shown").forEach(function (o) { if (!o.contains(e.target)) o.classList.remove("shown"); });
+    if (b && b.getAttribute("popovertarget")) document.getElementById(b.getAttribute("popovertarget")).classList.add("shown");
+  });
   all(".slip").forEach(function (slip) {
     var opener = null;
     all('[popovertarget="' + slip.id + '"]').forEach(function (b) {
@@ -193,7 +327,7 @@
     // a fixed slip would drift away from its number, so scrolling on closes it
     var y0 = 0;
     slip.addEventListener("beforetoggle", function (e) { if (e.newState === "open") y0 = window.scrollY; });
-    window.addEventListener("scroll", function () { if (slip.matches(":popover-open") && Math.abs(window.scrollY - y0) > 140) slip.hidePopover(); }, { passive: true });
+    window.addEventListener("scroll", function () { if (pops && slip.matches(":popover-open") && Math.abs(window.scrollY - y0) > 140) slip.hidePopover(); }, { passive: true });
   });
 
   /* ---- Copy email ---- */

@@ -29,7 +29,10 @@
 
   // No graphics card to draw with (Chrome with acceleration off, remote desktops):
   // play short films of the pool instead, made by tools/build/pictures.py.
+  var filming = false;
   var films = function () {
+    if (filming) return;
+    filming = true;
     root.classList.add("no-liquid");
     var note = document.querySelector(".hero-note");
     if (note) note.textContent = "Press and hold the print to switch the lights.";
@@ -39,8 +42,36 @@
       ["pointerup", "pointercancel", "pointerleave"].forEach(function (n) { el.addEventListener(n, lift); });
       el.addEventListener("contextmenu", function (e) { if (e.pointerType === "touch") e.preventDefault(); });
     });
-    if (calm.matches || !window.IntersectionObserver || (navigator.connection && navigator.connection.saveData)) return;
+    var home = document.body.classList.contains("home"), first = home && !root.classList.contains("seen") && !root.classList.contains("go");
+    if (home) try { sessionStorage.setItem("seen", "1"); } catch (e) {}
+    if (calm.matches || !window.IntersectionObserver || (navigator.connection && navigator.connection.saveData)) { if (first) window.OPEN(850); return; }
+    var clip = function (cls) {
+      var v = document.createElement("video");
+      v.className = cls; v.muted = v.playsInline = v.disablePictureInPicture = true; v.preload = "none";
+      v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
+      return v;
+    };
+    // first visit: the opening was filmed too, wide and tall
+    var opening = null, wait = [];
+    if (first && !document.hidden && window.scrollY < window.innerHeight * 0.3) {
+      var hero = document.querySelector(".hero"), done = function () {
+        if (!opening) return;
+        var o = opening; opening = null;
+        clearTimeout(late); wait.forEach(function (go) { go(); });
+        setTimeout(function () { o.remove(); root.classList.remove("burning"); }, 1300);
+      };
+      opening = clip("film opening"); opening.preload = "auto";
+      opening.src = "/assets/film/open" + (window.innerWidth < 860 || window.innerWidth < window.innerHeight ? "-tall" : "") + (root.getAttribute("data-theme") === "light" ? "-light" : "") + ".mp4";
+      var late = setTimeout(function () { if (!root.classList.contains("burning")) done(); }, 2300); // too slow to arrive: do without
+      opening.addEventListener("playing", function () { if (opening && !root.classList.contains("go")) { root.classList.add("burning"); opening.classList.add("on"); window.OPEN(1050); } });
+      ["ended", "error"].forEach(function (n) { opening.addEventListener(n, done); });
+      hero.appendChild(opening);
+      opening.play().catch(done);
+      ["wheel", "touchmove", "keydown"].forEach(function (n) { window.addEventListener(n, function () { window.OPEN(0); }, { passive: true, once: true }); });
+      window.addEventListener("themechange", done, { once: true });
+    }
     var list = [], load = function (f) {
+      if (opening && f.host.contains(opening)) { if (!f.held) { f.held = true; wait.push(function () { if (f.near) load(f); }); } return; }
       f.v.classList.remove("on");
       f.v.src = "/assets/film/" + f.name + (root.getAttribute("data-theme") === "light" ? "-light" : "") + ".mp4";
       f.v.play().catch(function () {});
@@ -49,15 +80,13 @@
       seen.forEach(function (e) {
         var f = list.filter(function (f) { return f.host === e.target; })[0];
         f.near = e.isIntersecting;
-        if (!f.near) f.v.pause(); else if (f.v.src) f.v.play().catch(function () {}); else load(f);
+        if (!f.near) f.v.pause(); else if (f.v.getAttribute("src")) f.v.play().catch(function () {}); else load(f);
       });
     }, { rootMargin: "50% 0px" });
     document.querySelectorAll("[data-stage]").forEach(function (el) {
       var name = el.getAttribute("data-stage"), hosts = ".hero, .chapter-in, .now-top, .contact, .lost, .cs-top .wrap", host = el.matches(hosts) ? el : el.querySelector(hosts);
       if (name === "calm" || name === "macro" || !host) return;
-      var v = document.createElement("video");
-      v.className = "film"; v.muted = v.loop = v.playsInline = true; v.preload = "none"; v.disablePictureInPicture = true;
-      v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
+      var v = clip("film"); v.loop = true;
       v.addEventListener("playing", function () { v.classList.add("on"); });
       host.appendChild(v); list.push({ v: v, host: host, name: name, near: false }); watch.observe(host);
     });
@@ -68,7 +97,6 @@
   var full = gl && gl.getExtension("EXT_color_buffer_float");
   var half = gl && (full || gl.getExtension("EXT_color_buffer_half_float"));
   if (!gl || !half) { films(); return; }
-  gl.getExtension("OES_texture_float_linear");
 
   /* ------------------------------------------------------------------ shaders */
   var VS = "#version 300 es\nout vec2 uv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}";
@@ -92,14 +120,15 @@
     "for(int k=0;k<17;k++){float c=g[k]-m/17.;w+=abs(c);s+=c*texture(src,(px+n*float(k-8)*2.2)/size).r;}o=vec4(tanh(s/w*gain),0,0,1);}}";
 
   // 2. the height every point is aiming for
-  var SHAPE = "uniform sampler2D print,A,B;uniform int ida,idb;uniform float T,grown;uniform vec4 spot;" +
+  var SHAPE = "uniform sampler2D print,A,B;uniform int ida,idb;uniform float T,grown;uniform vec4 spot;uniform vec3 burn;" +
     "float pill(float a,float b,float R){float dx=max(0.,R-a),dy=max(0.,R-b);float q=min(1.,length(vec2(dx,dy))/R);return sqrt(1.-q*q);}" +
     "vec2 thumb(vec2 p,float ridge){vec2 q=p/1.2;vec2 u=q/vec2(.86,1.147)*.5+.5;u.y-=.0;float r=pow(pow(abs(q.x)/.76,2.35)+pow(abs(q.y)/1.02,2.35),1./2.35)+.05*(noise(p*3.1+7.)-.5)+.02*(noise(p*11.)-.5);" +
     "float m=smoothstep(1.,.93,r)*step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.);float v=cubic(print,clamp(u,0.,1.)).r;" +
     "float e=smoothstep(-.8,.95,v*1.35);float dome=.13*sqrt(max(0.,1.-r*r*.96))*smoothstep(1.06,.8,r);return vec2(dome*ridge,m*e*(.05+.012*sin(r*7.-T*1.3)));}" +
     // returns height, glow
     "vec2 shape(int id,sampler2D tex,vec2 p){vec2 uv=p/L*.5+.5;" +
-    "if(id==0||id==8){vec2 h=thumb(p,1.);return vec2((h.x+h.y)*grown,0.);}" +
+    // burn: how far the molten front has got, how hot it is, how fast glow follows
+    "if(id==0){vec2 h=thumb(p,1.);float b=burn.x-length(p/vec2(.912,1.224));return vec2((h.x+h.y*(1.+.7*burn.y*exp(-abs(b-.1)*7.)))*grown*smoothstep(0.,.2,b),burn.y*min(1.,h.y*22.)*smoothstep(0.,.06,b)*exp(-max(b,0.)*2.3));}" +
     "if(id==1){float hh=.074,pit=.182,y=p.y+(p.y>0.?-.12:.12);float row=floor((y+6.*pit)/pit);if(row<0.||row>11.)return vec2(0.);float yc=(row+.5)*pit-6.*pit;" +
     "vec4 s=texture(tex,vec2((p.x*4.6+T*1.1)/60.,(row+.5)/12.));float x=min(s.r/4.6,1.6-abs(p.x)),k=x>0.?pill(x*.8,hh-abs(y-yc),hh*.9):0.;float ends=1.;" +
     "float low=smoothstep(.0,.5,s.b);return vec2(k*mix(.125,.03,low)*ends,low*smoothstep(0.,.3,k)*ends);}" +
@@ -128,7 +157,7 @@
     "t.x=mix(t.x,t.x*.3,min(1.,g*1.3))+g*(.04+(.29+.25*hold.x)*pow(max(0.,1.-d/.57),1.8));}" +
     "t.y=max(t.y,hold.x*exp(-dot(q,q)/(.02+.5*hold.x*hold.x))*.9);" +
     "if(snap>.5){o=vec4(t.x,0.,t.y,1.);return;}" +
-    "bool slides=(m>.98?idb:ida)==1||(m>.98?idb:ida)==6;float k=slides?420.:95.,z=slides?44.:13.;float v=(s.g+dt*k*(t.x-s.r))/(1.+dt*z+dt*dt*k);float h=s.r+dt*v;o=vec4(h,v,mix(s.b,t.y,1.-exp(-dt*5.)),1.);}";
+    "bool slides=(m>.98?idb:ida)==1||(m>.98?idb:ida)==6;float k=slides?420.:95.,z=slides?44.:13.;float v=(s.g+dt*k*(t.x-s.r))/(1.+dt*z+dt*dt*k);float h=s.r+dt*v;o=vec4(h,v,mix(s.b,t.y,1.-exp(-dt*burn.z)),1.);}";
 
   // 3. waves on a coarse grid: the plain wave equation, pushed by the form
   var WAVE = HEAD + "in vec2 uv;uniform sampler2D W,S;uniform vec2 size;uniform float dt,first,T,shake,couple;uniform vec4 drop,ptr;uniform vec2 pv;out vec4 o;" +
@@ -198,7 +227,8 @@
       return true;
     } };
   };
-  var P = { grow: program(VS, GROW), form: program(VS, FORM), wave: program(VS, WAVE), surf: program(VS, SURF), look: program(MESH, LOOK), down: program(VS, DOWN), up: program(VS, UP), fin: program(VS, FINAL) };
+  var P, blank, baked = {}, raw = {};
+  var F2, W2, SF, GR, index, scene, chain, ups, steps = 0;
   var cur = null;
   var use = function (q) { gl.useProgram(q.p); cur = q; unit = 0; };
   var loc = function (n) { var u = cur.u; return n in u ? u[n] : (u[n] = gl.getUniformLocation(cur.p, n)); };
@@ -230,8 +260,18 @@
   var drop_ = function (t) { if (t) { gl.deleteTexture(t.tex); if (t.fb) gl.deleteFramebuffer(t.fb); } };
   var into = function (t) { gl.bindFramebuffer(gl.FRAMEBUFFER, t ? t.fb : null); gl.viewport(0, 0, t ? t.w : canvas.width, t ? t.h : canvas.height); };
   var tri = function () { gl.drawArrays(gl.TRIANGLES, 0, 3); };
-  var vao = gl.createVertexArray();
-  gl.bindVertexArray(vao);
+  // Everything that lives on the graphics card. Phones take it away when the
+  // page has been in the background for a while, so it can all be made again.
+  var setup = function () {
+    ["EXT_color_buffer_float", "EXT_color_buffer_half_float", "OES_texture_float_linear", "KHR_parallel_shader_compile"].forEach(function (n) { gl.getExtension(n); });
+    P = { grow: program(VS, GROW), form: program(VS, FORM), wave: program(VS, WAVE), surf: program(VS, SURF), look: program(MESH, LOOK), down: program(VS, DOWN), up: program(VS, UP), fin: program(VS, FINAL) };
+    gl.bindVertexArray(gl.createVertexArray());
+    F2 = W2 = SF = GR = scene = null; chain = []; ups = []; index = { n: 0 }; steps = 0;
+    blank = texture(1, 1, "rgba16", { data: new Float32Array(4) });
+    baked = {};
+    for (var n in raw) bake(raw[n]);
+  };
+  var bake = function (s) { baked[s.name] = texture(s.w, s.h, "rgba16", { data: s.data, repeat: s.repeat }); };
 
   /* ----------------------------------------------------------------- quality */
   var small = Math.min(window.innerWidth, window.innerHeight) < 620;
@@ -239,12 +279,12 @@
     { form: [1280, 960], wave: [320, 240], grid: [640, 480], px: 3.6e6, dpr: 2, min: 1.5, march: 9, msaa: 4 },
     { form: [1024, 768], wave: [256, 192], grid: [420, 315], px: 1.9e6, dpr: 1.5, march: 7, msaa: 4 },
     { form: [768, 576], wave: [192, 144], grid: [320, 240], px: 1.05e6, dpr: 1.5, march: 5, msaa: 2 },
-    { form: [640, 480], wave: [160, 120], grid: [260, 195], px: 7.8e5, dpr: 1.5, march: 4, msaa: 2 }
-  ];
+    { form: [640, 480], wave: [160, 120], grid: [260, 195], px: 7.8e5, dpr: 1.5, march: 4, msaa: 2 },
+    { form: [512, 384], wave: [128, 96], grid: [200, 150], px: 4.6e5, dpr: 1.25, march: 3, msaa: 0 }
+  ], LAST = LEVELS.length - 1;
   var info = gl.getExtension("WEBGL_debug_renderer_info"), chip = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   var strong = /nvidia|geforce|rtx|radeon (rx|pro)|apple (m\d|gpu)|arc/i.test(chip) && !/swiftshader|llvmpipe|software/i.test(chip);
-  var level = query.has("q") ? clamp(+query.get("q"), 0, 3) : small ? 2 : strong ? 0 : /intel.*u?hd/i.test(chip) ? 3 : 2, Q;
-  var F2, W2, SF, GR, index = { n: 0 }, scene = null, chain = [], ups = [];
+  var level = query.has("q") ? clamp(+query.get("q"), 0, LAST) : small ? 2 : strong ? 0 : /intel.*u?hd/i.test(chip) ? 3 : 2, Q;
   var G = [424, 565];
   var float = full ? "rgba32" : "rgba16";
 
@@ -284,19 +324,18 @@
   };
 
   /* ------------------------------------------------------------------ shapes */
-  var ID = { print: 0, nanoserve: 1, sextant: 2, legal: 3, hub: 4, stbemd: 5, speech: 6, calm: 7, sign: 0, macro: 0 };
+  var ID = { print: 0, nanoserve: 1, sextant: 2, legal: 3, hub: 4, stbemd: 5, speech: 6, calm: 7, sign: 0, macro: 0, menu: 0 };
   var NEEDS = { nanoserve: "lanes", sextant: "strands", legal: "rows", hub: "spikes" };
-  var baked = {}, blank = texture(1, 1, "rgba16", { data: new Float32Array(4) });
   var worker = null;
   try {
     var me = document.currentScript || document.querySelector('script[src*="liquid.js"]');
     worker = new Worker(me.src.replace("liquid.js", "shapes.js"));
-    worker.onmessage = function (e) { var s = e.data; baked[s.name] = texture(s.w, s.h, "rgba16", { data: s.data, repeat: s.repeat }); settle = settle || calm.matches; kick(); };
+    worker.onmessage = function (e) { raw[e.data.name] = e.data; if (!gl.isContextLost()) bake(e.data); settle = settle || calm.matches; kick(); };
     worker.postMessage({ want: ["lanes", "strands", "rows", "spikes"], companies: (window.FIELD_DATA || {}).companies || [] });
   } catch (e) {}
 
   /* ------------------------------------------------------- the print, grown */
-  var seed = query.has("seed") ? +query.get("seed") : Math.random() * 1000, grown = 0, steps = 0, STEPS = 30;
+  var seed = query.has("seed") ? +query.get("seed") : Math.random() * 1000, grown = 0, STEPS = 30;
   var rnd = function (k) { var x = Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x) - 0.5; };
   var core = [0.012 + rnd(1) * 0.08, 0.05 + rnd(2) * 0.07, -0.01 + rnd(3) * 0.08, -0.085 + rnd(4) * 0.09];
   var delta = [-0.4 + rnd(5) * 0.1, -0.47 + rnd(6) * 0.12, 0.43 + rnd(7) * 0.1, -0.43 + rnd(8) * 0.12];
@@ -324,7 +363,8 @@
     stbemd: { yaw: 40, pitch: 40, dist: 5, at: [0, 0.02, 0], x: 0.49, y: 0.04, dim: 1, warm: 0.3 },
     speech: { yaw: 28, pitch: 40, dist: 5.3, at: [0, 0.04, 0], x: 0.45, y: 0.05, dim: 1, warm: 0.2 },
     calm: { yaw: 0, pitch: 18, dist: 5, at: [0, 0, 0], x: 0, y: 0.35, dim: 0.3, warm: 0.3, wide: 1 },
-    sign: { yaw: 10, pitch: 74, dist: 4.4, at: [0, 0, 0], x: 0.42, y: 0, dim: 1, warm: 0.8 }
+    sign: { yaw: 10, pitch: 74, dist: 4.4, at: [0, 0, 0], x: 0.42, y: 0, dim: 1, warm: 0.8 },
+    menu: { yaw: 38, pitch: 30, dist: 1.75, at: [-0.05, 0.05, 0.1], x: 0.2, y: -0.2, dim: 0.42, warm: 1, tight: 0.72, mid: [0.1, -0.1] }
   };
   var pose = null;
   var cam = function (name, side) {
@@ -332,7 +372,7 @@
     var turn = side && c.x && (side === "r") !== c.x > 0 ? -1 : 1; // the same shape, on the other side of the words
     // on a narrow screen the shape sits in the upper half, above the words
     return { yaw: c.yaw * turn * (narrow ? 0.8 : 1), pitch: narrow ? Math.max(c.pitch, 34) : c.pitch, dist: c.dist * (narrow ? clamp(1.05 + (tall - 1) * 0.62, 1, 1.75) : clamp(1.62 / (vw / vh), 0.92, 1.35)),
-      ax: c.at[0], ay: c.at[1], az: c.at[2], x: narrow ? 0 : c.x * turn, y: narrow ? (name === "calm" || name === "macro" ? c.y : 0.46) : c.y, dim: c.dim * (narrow && name === "macro" ? 0.66 : 1), warm: c.warm, wide: c.wide || 0, tight: c.tight || 0.12, mx: c.mid ? c.mid[0] : 0, my: c.mid ? c.mid[1] : 0 };
+      ax: c.at[0], ay: c.at[1], az: c.at[2], x: narrow ? 0 : c.x * turn, y: narrow ? (name === "calm" || name === "macro" || name === "menu" ? c.y : 0.46) : c.y, dim: c.dim * (narrow && name === "macro" ? 0.66 : 1), warm: c.warm, wide: c.wide || 0, tight: c.tight || 0.12, mx: c.mid ? c.mid[0] : 0, my: c.mid ? c.mid[1] : 0 };
   };
   var blendPose = function (a, b, t) { var o = {}; for (var k in a) o[k] = mix(a[k], b[k], t); return o; };
   var eye = [0, 0, 0], VP = new Float32Array(16);
@@ -361,8 +401,8 @@
   /* ------------------------------------------------------------------ stages */
   var stages = Array.prototype.slice.call(document.querySelectorAll("[data-stage]")).map(function (el) { return { el: el, name: el.getAttribute("data-stage"), side: el.getAttribute("data-side") }; });
   if (!stages.length) stages = [{ el: document.body, name: "calm" }];
-  var tops = [], ends = [], scroll = 0, speed = 0;
-  var measure = function () { tops = stages.map(function (s) { return s.el.getBoundingClientRect().top + window.scrollY; }); ends = stages.map(function (s, i) { return i + 1 < stages.length ? tops[i + 1] : document.documentElement.scrollHeight; }); };
+  var tops = [], ends = [], slack = [], scroll = 0, speed = 0;
+  var measure = function () { tops = stages.map(function (s) { return s.el.getBoundingClientRect().top + window.scrollY; }); ends = stages.map(function (s, i) { return i + 1 < stages.length ? tops[i + 1] : document.documentElement.scrollHeight; }); slack = stages.map(function (s) { var pin = s.el.querySelector(".chapter-in"); return pin ? Math.max(0, pin.offsetHeight - window.innerHeight) : 1e4; }); };
   var place = function () { // which two shapes, and how far between them
     // the pool goes flat before any reading text arrives, so that starts earlier,
     // but never before the shape above it has had its moment
@@ -376,7 +416,7 @@
 
   /* ------------------------------------------------------------------- frame */
   var ptr = { x: 0, y: 0, sx: 0, sy: 0, on: 0, want: 0, v: 0, seen: false }, sway = { x: 0, y: 0, tx: 0, ty: 0 }, drops = [], hold = { on: false, v: 0, done: false };
-  var day = root.getAttribute("data-theme") === "light" ? 1 : 0, dayWant = day, power = 0, settle = true, T = 0, last = 0, raf = 0, born = 0, ready = false, still = calm.matches, shown = false;
+  var day = root.getAttribute("data-theme") === "light" ? 1 : 0, dayWant = day, power = 0, settle = true, T = 0, last = 0, raf = 0, born = 0, grand = 0, pin = null, ready = false, still = calm.matches, shown = false;
   var spots = [[-1.17, 0.42, 0.1], [-0.92, 0.2, 1.1], [-0.9, -0.12, 1.75], [-1.12, -0.4, 0.2], [-1.42, -0.2, 2.1], [-1.42, 0.16, 1.0]];
   var PAPER = [0.9, 0.9, 0.885];
 
@@ -384,21 +424,41 @@
     var s = place(), pa = cam(s.a, s.as), pb = cam(s.b, s.bs), e = smooth(0.08, 0.96, s.m), want = blendPose(pa, pb, e), a = s.a, b = s.b, m = s.m;
     if (s.m > 0 && s.m < 1) { want.dist += 0.5 * Math.sin(PI * e); want.pitch -= 5 * Math.sin(PI * e); } // pull back a little on the way
     if (s.long && !still && b !== "calm") { want.yaw += (s.held - 0.5) * (want.yaw < 0 ? 16 : -16) * e; want.dist -= 0.45 * s.held; }
-    if (overName) { a = stages[s.i].name; b = overName; m = overMix; var po = cam(overName, "r"); if (vw >= 860) { po.x = 0.6; po.y = -0.2; po.dist *= 1.1; } want = blendPose(want, po, smooth(0, 1, overMix)); want.dim = mix(want.dim, 1, overMix); }
+    // on a phone the words slide up over the shape, so the shape makes way for them
+    if (vw < 860 || vw < vh) { var gone = clamp((scroll - tops[s.i]) / vh, 0, slack[s.i] / vh) * e; if (b !== "calm" && b !== "macro") { want.y += gone * 0.8; want.dim *= 1 - 0.35 * clamp(gone * 1.6, 0, 1); } }
+    if (overName) {
+      a = stages[s.i].name; b = overName; m = overMix;
+      var po = cam(overName, "r");
+      if (overName !== "menu") { if (vw >= 860) { po.x = 0.6; po.y = -0.2; po.dist *= 1.1; } else { po.x = 0.62; po.y = -0.02; po.dim = 0.7; } }
+      want = blendPose(want, po, smooth(0, 1, overMix));
+      if (vw >= 860 && overName !== "menu") want.dim = mix(want.dim, 1, overMix);
+    }
+    if (pin) for (var p in pin) want[p] = pin[p];
     if (!pose || still) pose = want; else { var ease = 1 - Math.exp(-dt * 7); for (var k in want) pose[k] += (want[k] - pose[k]) * ease; }
-    var intro = still ? 1 : 1 - Math.pow(1 - clamp((T - born) / 3.4, 0, 1), 3);
-    var c = blendPose(pose, pose, 0); c.yaw += (1 - intro) * 46 + (still ? 0 : 2.2 * Math.sin(T * 0.21)); c.pitch -= (1 - intro) * 24; c.dist -= (1 - intro) * 1.7;
+    var age = T - born, c = blendPose(pose, pose, 0);
+    if (grand === 2 && age < 3.3) {
+      // First visit: from straight above, the print fills the whole screen like a
+      // thumb on the glass, burns in from the core, and then the camera backs away.
+      var full = Math.min(3.76, 2.78 * vh / vw), back = smooth(0, 1, smooth(0.85, 3.2, age) * 0.55 + clamp((age - 0.85) / 2.35, 0, 1) * 0.45);
+      c = blendPose(pose, pose, 0); c.yaw -= 34 - 10 * age; c.pitch = 85; c.x = c.y = 0; c.ax = c.ay = c.az = 0; c.dist = full * mix(0.42, 1, 1 - Math.pow(1 - clamp(age / 1.7, 0, 1), 2.2));
+      c = blendPose(c, pose, back);
+    } else if (!grand) {
+      var intro = still ? 1 : 1 - Math.pow(1 - clamp(age / 3.4, 0, 1), 3);
+      c.yaw += (1 - intro) * 46; c.pitch -= (1 - intro) * 24; c.dist -= (1 - intro) * 1.7;
+    }
+    if (!still) c.yaw += 2.2 * Math.sin(T * 0.21);
     ray = matrix(c, sway.x, sway.y);
 
     // print
-    if (steps < STEPS) grow(still || settle ? STEPS : 1);
-    grown = still ? 1 : smooth(0.35, 2.4, T - born);
+    if (steps < STEPS) grow(still || settle ? STEPS : grand ? 4 : 1);
+    grown = still || grand ? 1 : smooth(0.35, 2.4, age);
+    var burn = grand && age < 4 ? [0.06 + 0.42 * age + 0.44 * age * age, 1 - smooth(2.2, 3.4, age), 13] : [99, 0, 5];
 
     var A = baked[NEEDS[a]] || blank, B = baked[NEEDS[b]] || blank, ida = NEEDS[a] && !baked[NEEDS[a]] ? 7 : ID[a], idb = NEEDS[b] && !baked[NEEDS[b]] ? 7 : ID[b];
     if (ida === idb) m = 1; // same shape, only the camera moves
     var q = (T * 0.15) % spots.length, s0 = spots[Math.floor(q)], s1 = spots[(Math.floor(q) + 1) % spots.length], qf = smooth(0.35, 1, q % 1), turn = s1[2] - s0[2]; turn -= PI * Math.round(turn / PI);
     use(P.form); into(F2[1]);
-    set({ S: F2[0], print: GR[0], A: A, B: B, T: T, grown: grown, spot: [mix(s0[0], s1[0], qf), mix(s0[1], s1[1], qf), s0[2] + turn * qf, 0], dt: dt, m: m, snap: settle || still ? 1 : 0, ptr: [ptr.x, ptr.y, ptr.on, 0], hold: [hold.v, 0, 0, 0] });
+    set({ S: F2[0], print: GR[0], A: A, B: B, T: T, grown: grown, spot: [mix(s0[0], s1[0], qf), mix(s0[1], s1[1], qf), s0[2] + turn * qf, 0], dt: dt, m: m, burn: burn, snap: settle || still ? 1 : 0, ptr: [ptr.x, ptr.y, ptr.on, 0], hold: [hold.v, 0, 0, 0] });
     seti({ ida: ida, idb: idb }); tri(); F2.reverse();
 
     // waves
@@ -424,7 +484,7 @@
     gl.uniformMatrix4fv(loc("vp"), false, VP);
     gl.uniform2i(loc("grid"), Q.grid[0], Q.grid[1]);
     seti({ marchN: Q.march });
-    var fl = still ? 1 : flicker(T - born);
+    var fl = still ? 1 : flicker(grand ? age - 0.8 : age);
     set({ F: SF, eye: eye, day: day, T: T, glow: 1, focus: c.dist * 0.985, dim: c.dim, power: 1, tight: c.tight, mid: [c.mx, c.my], lights: [Math.sin(T * 0.17) * 0.9 + sway.x * 1.1, c.wide, fl, fl * c.warm], paper: PAPER });
     gl.drawElements(gl.TRIANGLES, index.n, gl.UNSIGNED_INT, 0);
     gl.disable(gl.DEPTH_TEST);
@@ -444,25 +504,35 @@
   // the studio lights catch, stutter and come on
   var flicker = function (t) { return t < 0.12 ? 0 : t < 0.2 ? 0.7 : t < 0.32 ? 0.05 : t < 0.38 ? 0.5 : t < 0.5 ? 0.12 : 0.12 + 0.88 * smooth(0.5, 1.7, t); };
 
-  var slow = 0, frames = 0;
+  var slow = 0, frames = 0, pace = 0, before = null;
   var frame = function (now) {
     raf = 0;
     if (!ready || window.LIQUID.hand) return;
     var dt = clamp((now - last) / 1000, 0.001, 0.05), real = (now - last) / 1000; last = now;
     var y = window.scrollY; speed += ((y - scroll) / dt - speed) * 0.2; scroll = y;
-    if (!still) T += dt;
+    if (!still) { T += dt; if (grand && T - born < 5) born -= clamp(real, 0, 0.2) - Math.min(dt, clamp(real, 0, 0.2)); } // the opening keeps to the clock, even on a slow phone
     ptr.on += (ptr.want - ptr.on) * (1 - Math.exp(-dt * (ptr.want ? 5 : 2.4)));
     var at = ptr.seen && toPool(ptr.sx, ptr.sy);
     if (at) { var dx = at[0] - ptr.x, dy = at[1] - ptr.y, g = 1 - Math.exp(-dt * 9); if (ptr.on < 0.02) { ptr.x = at[0]; ptr.y = at[1]; } else { ptr.x += dx * g; ptr.y += dy * g; } ptr.v += (Math.min(3, Math.hypot(dx, dy) * 4) - ptr.v) * 0.2; }
     sway.x += (sway.tx - sway.x) * (1 - Math.exp(-dt * 2.5)); sway.y += (sway.ty - sway.y) * (1 - Math.exp(-dt * 2.5));
     day += (dayWant - day) * (still ? 1 : 1 - Math.exp(-dt * 9)); if (Math.abs(day - dayWant) < 0.003) day = dayWant;
     hold.v = clamp(hold.v + (hold.on ? dt / 0.8 : -dt / 0.35), 0, 1);
-    if (hold.on && hold.v >= 1) { hold.on = false; window.dispatchEvent(new Event("lights")); }
+    if (hold.on && hold.v >= 1) { hold.on = false; if (navigator.vibrate) navigator.vibrate(16); window.dispatchEvent(new Event("lights")); }
     if (over) { overName = over; overMix = clamp(overMix + dt / 0.7, 0, 1); } else if (overName) { overMix = clamp(overMix - dt / 0.6, 0, 1); if (!overMix) overName = null; }
     draw(dt);
     if (!shown) { shown = true; root.classList.add("has-liquid"); }
     // machines that cannot keep up get a smaller simulation, then a smaller picture
-    if (++frames > 40 && !document.hidden && real < 0.5) { slow += real > 0.024 ? 1 : -0.6; slow = Math.max(0, slow); if (slow > 30 && level < 3 && !query.has("q")) { level++; slow = 0; frames = 0; buildSim(); buildView(); } }
+    if (++frames > 40 && !document.hidden && real < 0.5) {
+      pace += (real - pace) * (pace ? 0.08 : 1);
+      slow = Math.max(0, slow + (real > 0.024 ? 1 : -0.6));
+      if (slow > 30 && !query.has("q") && before !== "capped") {
+        // two steps down and exactly as fast: the browser is saving power, so put the detail back
+        var capped = before && level >= before.level + 2 && pace > 0.03 && pace < 0.037 && Math.abs(pace - before.pace) < 0.002;
+        if (capped) { level = before.level; before = "capped"; } else { before = before || { level: level, pace: pace }; level = Math.min(LAST, level + 1); }
+        if (Q !== LEVELS[level]) { buildSim(); buildView(); }
+        slow = frames = pace = 0;
+      }
+    }
     if (!still && !document.hidden) raf = requestAnimationFrame(frame);
   };
   var kick = function () { if (!raf && ready) raf = requestAnimationFrame(frame); };
@@ -470,11 +540,20 @@
   /* ------------------------------------------------------------------ people */
   var inUI = function (e) { return e.target.closest && e.target.closest("a, button, input, .slip, .site-header, [popover]"); };
   window.addEventListener("pointermove", function (e) {
-    if (e.pointerType === "touch") return;
+    if (e.pointerType === "touch") { if (start) { ptr.sx = e.clientX; ptr.sy = e.clientY; } return; } // a finger drags the spikes along
     ptr.sx = e.clientX; ptr.sy = e.clientY; ptr.seen = true; ptr.want = inUI(e) ? 0.35 : 1;
     sway.tx = e.clientX / vw * 2 - 1; sway.ty = e.clientY / vh * 2 - 1;
   }, { passive: true });
   root.addEventListener("pointerleave", function () { ptr.want = 0; });
+  // tilting the phone turns the pool under its lights (iPhones ask first, so there it stays put)
+  var level0 = null;
+  window.addEventListener("deviceorientation", function (e) {
+    if (e.gamma === null || e.beta === null || still) return;
+    var on = (screen.orientation && screen.orientation.angle) || 0, x = on === 90 ? e.beta : on === 270 ? -e.beta : e.gamma, y = on === 90 ? -e.gamma : on === 270 ? e.gamma : e.beta;
+    if (!level0) level0 = [x, y];
+    level0[0] += (x - level0[0]) * 0.012; level0[1] += (y - level0[1]) * 0.012; // however it is being held is level
+    sway.tx = clamp((x - level0[0]) / 16, -1.4, 1.4); sway.ty = clamp((y - level0[1]) / 20, -1.2, 1.2);
+  }, { passive: true });
   var timer = 0, start = null;
   window.addEventListener("pointerdown", function (e) {
     if (e.button || inUI(e) || !ready) return;
@@ -483,7 +562,7 @@
     if (p && Math.abs(p[0]) < LX && Math.abs(p[1]) < LY) { drops.push({ x: p[0], y: p[1], p: 1.5, r: 0.008 }); if (e.pointerType === "touch") { ptr.x = p[0]; ptr.y = p[1]; ptr.want = 1; } }
     if (e.target.closest && e.target.closest("[data-hold]")) { if (still) timer = setTimeout(function () { window.dispatchEvent(new Event("lights")); }, 800); else hold.on = true; }
   });
-  var end = function (e) { clearTimeout(timer); hold.on = false; if (e.pointerType === "touch") ptr.want = 0; };
+  var end = function (e) { clearTimeout(timer); hold.on = false; start = null; if (e.pointerType === "touch") ptr.want = 0; };
   ["pointerup", "pointercancel"].forEach(function (n) { window.addEventListener(n, end); });
   window.addEventListener("pointermove", function (e) { if (start && hold.on && Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 60) hold.on = false; }, { passive: true });
   document.querySelectorAll("[data-hold]").forEach(function (el) { el.addEventListener("contextmenu", function (e) { if (hold.on || e.pointerType === "touch") e.preventDefault(); }); });
@@ -498,12 +577,17 @@
   calm.addEventListener("change", function () { still = calm.matches; settle = true; kick(); });
   if (window.ResizeObserver) new ResizeObserver(function () { if (ready) { buildView(); measure(); settle = settle || still; kick(); } }).observe(document.body);
   window.addEventListener("resize", function () { if (ready) { buildView(); measure(); kick(); } });
-  canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); ready = false; root.classList.remove("has-liquid"); films(); });
+  var giveUp = function () { if (ready || filming) return; if (document.hidden) document.addEventListener("visibilitychange", function () { setTimeout(giveUp, 4000); }, { once: true }); else films(); };
+  canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); ready = shown = false; root.classList.remove("has-liquid"); setTimeout(giveUp, 4000); });
+  canvas.addEventListener("webglcontextrestored", function () { if (!filming) { setup(); begin(true); } });
 
   window.LIQUID = {
     cut: false, seed: seed, level: function () { return level; }, chip: chip, errors: fail,
     // for the picture scripts: hold a moment, or turn the film by hand
-    freeze: function (t) { T = t; }, hand: false,
+    freeze: function (t) { T = t; }, hand: false, lose: function () { return gl.getExtension("WEBGL_lose_context"); },
+    open: function (t, pose_) { born = t; grand = 2; pin = pose_; },
+    // the shape behind a name in the list, or behind the open menu
+    show: function (name) { over = name || null; kick(); },
     step: function (t, dt) { T = t; day = dayWant; if (ready) draw(dt); return ready; },
     drop: function (p, x, y) { drops.push({ x: x === undefined ? (Math.random() - 0.5) * 2 : x, y: y === undefined ? (Math.random() - 0.5) * 1.6 : y, p: p || 1, r: 0.01 }); },
     print: function () { if (!ready || !pose) return null; var c = toScreen(0, 0.05, 0); return { x: c[0], y: c[1], S: c[2] * 1.05, rot: [0, 0, 0] }; },
@@ -512,16 +596,25 @@
   };
 
   // give the browser time to compile without freezing the page
-  var par = gl.getExtension("KHR_parallel_shader_compile");
-  var begin = function () {
-    if (par) for (var k in P) if (!gl.getProgramParameter(P[k].p, par.COMPLETION_STATUS_KHR)) { setTimeout(begin, 16); return; }
+  var begin = function (again) {
+    var par = gl.getExtension("KHR_parallel_shader_compile"), next = function () { begin(again); };
+    if (gl.isContextLost()) return;
+    if (par) for (var k in P) if (!gl.getProgramParameter(P[k].p, par.COMPLETION_STATUS_KHR)) { setTimeout(next, 16); return; }
     for (k in P) if (!P[k].ok()) { console.error(fail.join("\n")); films(); return; }
     buildSim(); buildView(); measure(); scroll = window.scrollY;
-    var seen = false; try { seen = sessionStorage.getItem("seen"); sessionStorage.setItem("seen", "1"); } catch (e) {}
-    ready = true; last = performance.now(); T = still ? 6 : 0; born = still ? -10 : seen || !document.body.classList.contains("home") ? -1.1 : 0;
-    drops.push({ x: 0, y: 0, p: 2.4, r: 0.02 });
+    // 2: the full opening; 1: the page is already showing, so the print only burns in behind it
+    var home = document.body.classList.contains("home"), first = home && !root.classList.contains("seen") && !again;
+    grand = still || !first ? 0 : root.classList.contains("go") || scroll > vh * 0.3 ? 1 : 2;
+    if (home) try { sessionStorage.setItem("seen", "1"); } catch (e) {}
+    if (grand === 2) {
+      window.OPEN(1050);
+      ["wheel", "touchmove", "keydown"].forEach(function (n) { window.addEventListener(n, function () { window.OPEN(0); }, { passive: true, once: true }); }); // nobody has to wait for it
+    }
+    ready = true; last = performance.now(); T = still ? 6 : 0; born = still || again ? -10 : first ? 0 : -1.1;
+    if (!again) drops.push({ x: 0, y: 0, p: grand ? 1.6 : 2.4, r: 0.02 });
     window.dispatchEvent(new Event("liquid"));
     kick();
   };
+  setup();
   begin();
 })();

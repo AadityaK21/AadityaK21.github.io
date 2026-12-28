@@ -25,8 +25,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/atom+xml" title="Notes by Aaditya Kumawat" href="/notes/feed.xml">
 <link rel="preload" href="/assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(sessionStorage.getItem("seen"))document.documentElement.classList.add("seen")}catch(e){}</script>
-<link rel="stylesheet" href="/assets/css/site.css?v=15">
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(sessionStorage.getItem("seen"))document.documentElement.classList.add("seen")}catch(e){}window.OPEN=function(ms){clearTimeout(OPEN.t);OPEN.t=setTimeout(function(){document.documentElement.classList.add("go")},ms)};OPEN(document.documentElement.classList.contains("seen")?40:2300)</script>
+<link rel="stylesheet" href="/assets/css/site.css?v=16">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -38,10 +38,24 @@
     <button class="lights" type="button" data-theme-toggle aria-label="Lights on: switch to the white theme"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 14.2V9.6a7 7 0 0 1 14 0v2.6"/><path d="M6.5 16.6V9.7a3.5 3.5 0 0 1 7 0v6.6"/><path d="M10 10v7.4"/></g></svg><span>Lights on</span></button>
     <a class="btn btn-sm btn-line header-quick" href="/quick/" title="Everything on one page, no animation">Quick view</a>
     <a class="btn btn-sm header-cv" href="/assets/Aaditya_Kumawat_CV.pdf" download>Download CV</a>
-    <button class="icon-btn menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6.5h16M2 13.5h16" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    <button class="icon-btn menu-btn" type="button" popovertarget="menu" aria-label="Menu"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6.5h16"/><path d="M2 13.5h16"/></g></svg></button>
   </div>
 </header>
-<nav class="menu" id="menu" popover aria-label="Menu"><a href="/#work">Work</a><a href="/#now">Now</a><a href="/#experience">Experience</a><a href="/#notes">Notes</a><a href="/#about">About</a><a href="/#contact">Contact</a><a class="menu-small" href="/quick/">Quick view, no animation</a><a class="menu-small" href="/assets/Aaditya_Kumawat_CV.pdf" download>Download CV</a></nav>
+<nav class="menu" id="menu" popover aria-label="Menu">
+  <svg class="melt" aria-hidden="true"><defs><radialGradient id="melt-heat" gradientUnits="userSpaceOnUse"><stop offset="0"/><stop offset=".55"/><stop offset=".86"/><stop offset="1"/></radialGradient></defs><path class="melt-hot melt-glow" stroke-width="48"/><path class="melt-hot melt-glow" stroke-width="32"/><path class="melt-hot melt-glow" stroke-width="18"/><path class="melt-hot" fill="url(#melt-heat)"/><path class="melt-hot melt-lip" stroke-width="15" stroke-opacity=".34"/><path class="melt-hot melt-lip" stroke-width="7" stroke-opacity=".4"/><path class="melt-hot melt-lip" stroke-width="2.5"/><path class="melt-skin"/></svg>
+  <div class="menu-bar">
+    <a class="logo" href="/" aria-label="Aaditya Kumawat, home">Aaditya Kumawat</a>
+    <div class="header-actions">
+      <button class="lights" type="button" data-theme-toggle aria-label="Lights on: switch to the white theme"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 14.2V9.6a7 7 0 0 1 14 0v2.6"/><path d="M6.5 16.6V9.7a3.5 3.5 0 0 1 7 0v6.6"/><path d="M10 10v7.4"/></g></svg><span>Lights on</span></button>
+      <button class="icon-btn menu-close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close menu"><svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6.5h16"/><path d="M2 13.5h16"/></g></svg></button>
+    </div>
+  </div>
+  <div class="menu-list"><a href="/#work" style="--n:0" aria-label="Work"><span aria-hidden="true"><span class="w"><span class="l" style="--i:0">W</span><span class="l" style="--i:1">o</span><span class="l" style="--i:2">r</span><span class="l" style="--i:3">k</span></span></span></a><a href="/#now" style="--n:1" aria-label="Now"><span aria-hidden="true"><span class="w"><span class="l" style="--i:0">N</span><span class="l" style="--i:1">o</span><span class="l" style="--i:2">w</span></span></span></a><a href="/#experience" style="--n:2" aria-label="Experience"><span aria-hidden="true"><span class="w"><span class="l" style="--i:0">E</span><span class="l" style="--i:1">x</span><span class="l" style="--i:2">p</span><span class="l" style="--i:3">e</span><span class="l" style="--i:4">r</span><span class="l" style="--i:5">i</span><span class="l" style="--i:6">e</span><span class="l" style="--i:7">n</span><span class="l" style="--i:8">c</span><span class="l" style="--i:9">e</span></span></span></a><a href="/#notes" style="--n:3" aria-label="Notes"><span aria-hidden="true"><span class="w"><span class="l" style="--i:0">N</span><span class="l" style="--i:1">o</span><span class="l" style="--i:2">t</span><span class="l" style="--i:3">e</span><span class="l" style="--i:4">s</span></span></span></a><a href="/#about" style="--n:4" aria-label="About"><span aria-hidden="true"><span class="w"><span class="l" style="--i:0">A</span><span class="l" style="--i:1">b</span><span class="l" style="--i:2">o</span><span class="l" style="--i:3">u</span><span class="l" style="--i:4">t</span></span></span></a><a href="/#contact" style="--n:5" aria-label="Contact"><span aria-hidden="true"><span class="w"><span class="l" style="--i:0">C</span><span class="l" style="--i:1">o</span><span class="l" style="--i:2">n</span><span class="l" style="--i:3">t</span><span class="l" style="--i:4">a</span><span class="l" style="--i:5">c</span><span class="l" style="--i:6">t</span></span></span></a></div>
+  <div class="menu-foot">
+    <p class="actions"><a class="btn btn-sm" href="/quick/">Quick view</a><a class="btn btn-sm btn-line" href="/assets/Aaditya_Kumawat_CV.pdf" download>Download CV</a></p>
+    <p class="elsewhere"><a href="mailto:aaditya@aadityakumawat.me">Email</a><a href="https://github.com/AadityaK21">GitHub</a><a href="https://www.linkedin.com/in/aaditya-kumawat-9588012b2/">LinkedIn</a></p>
+  </div>
+</nav>
 
 <main id="main">
   <div class="cs-top" data-stage="sextant" data-side="r">
@@ -104,9 +118,9 @@ lineage round trip
   <span>New Delhi, <span class="num" data-clock>IST</span></span>
   <span class="foot-links"><a href="/notes/">Notes</a> <a href="https://github.com/AadityaK21">GitHub</a> <a href="https://www.linkedin.com/in/aaditya-kumawat-9588012b2/">LinkedIn</a> <a href="#top">Back to top</a></span>
 </footer>
-<script src="/assets/js/field-data.js?v=15" defer></script>
-<script src="/assets/js/liquid.js?v=15" defer></script>
-<script src="/assets/js/lights.js?v=15" defer></script>
-<script src="/assets/js/site.js?v=15" defer></script>
+<script src="/assets/js/field-data.js?v=16" defer></script>
+<script src="/assets/js/liquid.js?v=16" defer></script>
+<script src="/assets/js/lights.js?v=16" defer></script>
+<script src="/assets/js/site.js?v=16" defer></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ LINKEDIN = "https://www.linkedin.com/in/aaditya-kumawat-9588012b2/"
 CODEFORCES = "https://codeforces.com/profile/codeleon"
 ORCID = "https://orcid.org/0009-0001-2877-2219"
 CV = "/assets/Aaditya_Kumawat_CV.pdf"
-VERSION = "15"
+VERSION = "16"
 THEME_FIRST = "dark"  # what a new visitor sees: "dark" (black metal) or "light" (white porcelain)
 
 ARROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -16,7 +16,7 @@ THEME = '<svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="curr
 BACK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.5 8H3M7 4 3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 
-MENU = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6.5h16M2 13.5h16" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
+MENU = '<svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6.5h16"/><path d="M2 13.5h16"/></g></svg>'
 
 NAV = [("work", "Work"), ("now", "Now"), ("experience", "Experience"), ("notes", "Notes"), ("about", "About"), ("contact", "Contact")]
 
@@ -50,7 +50,7 @@ def head(title, desc, path, extra="", og="/og.jpg", cls="", liquid=True):
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/atom+xml" title="Notes by Aaditya Kumawat" href="/notes/feed.xml">
 <link rel="preload" href="/assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script>document.documentElement.classList.add("js");try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(sessionStorage.getItem("seen"))document.documentElement.classList.add("seen")}}catch(e){{}}</script>
+<script>document.documentElement.classList.add("js");try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(sessionStorage.getItem("seen"))document.documentElement.classList.add("seen")}}catch(e){{}}window.OPEN=function(ms){{clearTimeout(OPEN.t);OPEN.t=setTimeout(function(){{document.documentElement.classList.add("go")}},ms)}};OPEN(document.documentElement.classList.contains("seen")?40:2300)</script>
 <link rel="stylesheet" href="/assets/css/site.css?v={VERSION}">
 {extra}</head>
 <body{f' class="{cls}"' if cls else ""}>
@@ -62,6 +62,7 @@ def head(title, desc, path, extra="", og="/og.jpg", cls="", liquid=True):
 def header(home=False):
     pre = "" if home else "/"
     links = "".join(f'<a href="{pre}#{i}">{t}</a>' for i, t in NAV)
+    big = "".join(f'<a href="{pre}#{i}" style="--n:{k}" aria-label="{t}"><span aria-hidden="true">{letters(t)}</span></a>' for k, (i, t) in enumerate(NAV))
     return f"""<header class="site-header">
   <a class="logo" href="/" aria-label="Aaditya Kumawat, home">Aaditya Kumawat</a>
   <nav class="nav" aria-label="Main">{links}</nav>
@@ -72,7 +73,21 @@ def header(home=False):
     <button class="icon-btn menu-btn" type="button" popovertarget="menu" aria-label="Menu">{MENU}</button>
   </div>
 </header>
-<nav class="menu" id="menu" popover aria-label="Menu">{links}<a class="menu-small" href="/quick/">Quick view, no animation</a><a class="menu-small" href="{CV}" download>Download CV</a></nav>
+<nav class="menu" id="menu" popover aria-label="Menu">
+  <svg class="melt" aria-hidden="true"><defs><radialGradient id="melt-heat" gradientUnits="userSpaceOnUse"><stop offset="0"/><stop offset=".55"/><stop offset=".86"/><stop offset="1"/></radialGradient></defs><path class="melt-hot melt-glow" stroke-width="48"/><path class="melt-hot melt-glow" stroke-width="32"/><path class="melt-hot melt-glow" stroke-width="18"/><path class="melt-hot" fill="url(#melt-heat)"/><path class="melt-hot melt-lip" stroke-width="15" stroke-opacity=".34"/><path class="melt-hot melt-lip" stroke-width="7" stroke-opacity=".4"/><path class="melt-hot melt-lip" stroke-width="2.5"/><path class="melt-skin"/></svg>
+  <div class="menu-bar">
+    <a class="logo" href="/" aria-label="Aaditya Kumawat, home">Aaditya Kumawat</a>
+    <div class="header-actions">
+      <button class="lights" type="button" data-theme-toggle aria-label="Lights on: switch to the white theme">{THEME}<span>Lights on</span></button>
+      <button class="icon-btn menu-close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close menu">{MENU}</button>
+    </div>
+  </div>
+  <div class="menu-list">{big}</div>
+  <div class="menu-foot">
+    <p class="actions"><a class="btn btn-sm" href="/quick/">Quick view</a><a class="btn btn-sm btn-line" href="{CV}" download>Download CV</a></p>
+    <p class="elsewhere"><a href="mailto:{EMAIL}">Email</a><a href="{GITHUB}">GitHub</a><a href="{LINKEDIN}">LinkedIn</a></p>
+  </div>
+</nav>
 """
 
 
