@@ -191,7 +191,7 @@ def build():
         "A way to split 2-D signals such as fingerprints into their component layers, by bending the method along the ridges instead of treating every direction the same.",
         [("When", "May&ndash;Jul 2026"), ("What", "Self-led project"), ("Stack", "Python, NumPy, SciPy"),
          ("Links", f'<a href="{GITHUB}/stbemd-signal-processing">Code on GitHub</a>')],
-        '<img src="/assets/img/stbemd-orientation.webp" width="1430" height="468" alt="A real fingerprint from SOCOFing, its ridge orientation map and its structure-tensor coherence map.">', "is-figure",
+        "".join(f'<img class="on-{theme}" src="/assets/img/stbemd-orientation{suffix}.webp" width="1430" height="468" loading="lazy" alt="A real fingerprint from SOCOFing, its ridge orientation map and its structure-tensor coherence map.">' for theme, suffix in (("light", ""), ("dark", "-dark"))), "is-figure",
         [
             section("Why it exists", """
 <p>Empirical mode decomposition splits a signal into layers, from the finest detail to the slowest trend. The 2-D version builds its upper and lower envelopes by interpolating between local maxima and minima the same way in every direction.</p>

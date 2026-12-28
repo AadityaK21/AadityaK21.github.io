@@ -45,6 +45,8 @@
   --stroke-on-ink: #dfe6e4;  /* the drawing, on an ink section */
   --accent-on-ink: #ff7b3d;
   --ink-ground: #2d1c93;
+  --on-ink: #eaf0e6;         /* words on an ink section */
+  --on-ink-2: #bfbae6;
 
   --sans: "Archivo", ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
@@ -57,22 +59,25 @@
 }
 
 :root[data-theme="dark"] {
-  --paper: #120c2c;
-  --card: #1d1542;
-  --stamp: #e3e9e2;
-  --text: #eaefe7;
-  --text-2: #cdcbe0;
-  --mute: #a09bc4;
-  --rule: #3a3167;
-  --accent: #ff6a26;
-  --accent-text: #ff935f;
-  --stroke: #cfd3f2;
-  --ink-ground: #3421a8;
+  --paper: #000;
+  --card: #0e0e11;
+  --stamp: #f6f6f3;
+  --text: #f1f1ee;
+  --text-2: #bdbdc2;
+  --mute: #8f8f98;
+  --rule: #2a2a30;
+  --accent: #ff5a14;
+  --accent-text: #ff8a50;
+  --stroke: #d9e6ff;
+  --ink-ground: #000;
+  --on-ink: #f6f6f3;
+  --on-ink-2: #8f8f98;
   color-scheme: dark;
 }
 
-/* Ink sections: the page turned over, paper-coloured type on stamp violet. */
-.ink {
+/* Ink sections: the page turned over, paper-coloured type on stamp violet.
+   With the lights off there is only one room, so they go black with the rest. */
+:root:not([data-theme="dark"]) .ink {
   --paper: var(--ink-ground);
   --card: #3b2aa9;
   --stamp: #eaf0e6;
@@ -81,9 +86,8 @@
   --mute: #bfbae6;
   --rule: #5546b8;
   --accent-text: #ffa57a;
-  background: var(--ink-ground);
-  color: var(--text-2);
 }
+.ink { background: var(--ink-ground); color: var(--text-2); }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -109,7 +113,7 @@ figure { margin: 0; }
 cite { font-style: normal; font-weight: 650; color: var(--text); }
 a { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.2em; transition: color 0.15s; }
 a:hover { color: var(--accent-text); }
-::selection { background: var(--accent); color: #fff; }
+::selection { background: var(--accent); color: #000; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 .wrap { width: 100%; max-width: 1680px; margin-inline: auto; padding-inline: var(--pad); }
 .num { font-variant-numeric: tabular-nums; }
@@ -171,6 +175,17 @@ figcaption i { font-style: normal; font-weight: 600; color: var(--accent-text); 
 .icon-btn { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--stamp); cursor: pointer; }
 .icon-btn:hover { color: var(--accent-text); }
 .icon-btn svg { width: 20px; height: 20px; }
+.lights { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 8px; border: 0; background: none; color: var(--stamp); font: inherit; font-size: 0.9375rem; font-weight: 550; white-space: nowrap; cursor: pointer; }
+.lights svg { width: 22px; height: 22px; }
+.lights path { stroke-dasharray: 34; transition: stroke-dashoffset 0.5s ease; }
+.lights:hover path { animation: ridge 0.7s ease both; }
+.lights:hover path:nth-child(2) { animation-delay: 0.08s; }
+.lights:hover path:nth-child(3) { animation-delay: 0.16s; }
+.lights:hover span { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+@keyframes ridge { from { stroke-dashoffset: 34; } to { stroke-dashoffset: 0; } }
+/* the theme change is drawn by lights.js, so the browser's own fade is off */
+.pressing::view-transition-old(root), .pressing::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.pressing * { transition: none !important; view-transition-name: none !important; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin: 0; }
 .actions .btn + .btn { margin-left: -10px; }
 .link { font-weight: 600; }
@@ -212,9 +227,9 @@ figcaption i { font-style: normal; font-weight: 600; color: var(--accent-text); 
   background: var(--ink-ground);
   overflow: auto;
 }
-.menu a { display: block; padding: 10px 0; font-size: clamp(2.5rem, 13vw, 4rem); font-weight: 800; font-stretch: 62%; line-height: 1; color: #eaf0e6; text-decoration: none; }
+.menu a { display: block; padding: 10px 0; font-size: clamp(2.5rem, 13vw, 4rem); font-weight: 800; font-stretch: 62%; line-height: 1; color: var(--on-ink); text-decoration: none; }
 .menu a:last-of-type { margin-top: 24px; font-size: 1.25rem; font-stretch: 100%; font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); }
-.menu-close { position: fixed; top: 14px; right: calc(var(--pad) - 10px); color: #eaf0e6; }
+.menu-close { position: fixed; top: 14px; right: calc(var(--pad) - 10px); color: var(--on-ink); }
 
 /* ---------- Hero ---------- */
 
@@ -234,7 +249,8 @@ figcaption i { font-style: normal; font-weight: 600; color: var(--accent-text); 
 .name span:first-child { font-stretch: 77%; }
 .hero-lede { max-width: 21em; margin: clamp(26px, 4svh, 44px) 0 0; font-size: clamp(1.4rem, 1.05rem + 1.15vw, 2.125rem); line-height: 1.24; font-weight: 600; letter-spacing: -0.012em; color: var(--text); }
 .hero-sub { max-width: 36em; margin: 14px 0 clamp(22px, 3.4svh, 34px); }
-.hero-fig .slot { height: min(74svh, 62vw); cursor: crosshair; touch-action: pan-y; }
+.hero-fig .slot, .contact-fig .slot, .lost .slot { cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.hero-fig .slot { height: min(74svh, 62vw); }
 .hero-fig figcaption { text-align: center; margin: 6px auto 0; }
 .hero-fig noscript img { width: auto; height: min(74svh, 62vw); margin: auto; }
 /* without JavaScript there is nothing to draw with, so the empty boxes go */
@@ -308,6 +324,10 @@ html:not(.js) .chapter-in { position: relative; min-height: 0; padding-block: va
 .slip-but { padding-top: 10px; border-top: 1px solid #c3c6d2; }
 .slip-but b { display: block; color: #b33600; }
 .slip code { font-family: var(--mono); font-size: 0.9em; }
+html[data-theme="dark"] .slip { background: #17171b; color: var(--text-2); box-shadow: 0 0 0 1px #37373f, 0 18px 60px #000; }
+html[data-theme="dark"] :is(.slip-t, .slip a, .slip b) { color: var(--stamp); }
+html[data-theme="dark"] .slip-but { border-color: #37373f; }
+html[data-theme="dark"] .slip-but b { color: var(--accent-text); }
 
 /* ---------- Now, experience ---------- */
 
@@ -379,8 +399,8 @@ html:not(.has-field) .slot-rule { background: var(--stroke); }
 .contact-page .site-footer { background: var(--ink-ground); }
 .foot-links a { margin-left: 18px; }
 .foot-links a:first-child { margin-left: 0; }
-main:has(> .contact) + .site-footer { background: var(--ink-ground); color: #bfbae6; }
-main:has(> .contact) + .site-footer a { color: #eaf0e6; }
+main:has(> .contact) + .site-footer { background: var(--ink-ground); color: var(--on-ink-2); }
+main:has(> .contact) + .site-footer a { color: var(--on-ink); }
 
 /* ---------- Inner pages ---------- */
 
@@ -392,6 +412,7 @@ main:has(> .contact) + .site-footer a { color: #eaf0e6; }
 .lost { min-height: 86svh; }
 .lost .page-title { display: flex; align-items: center; font-size: clamp(8rem, min(30vw, 48svh), 26rem); padding-top: calc(var(--head) + 40px); max-width: none; }
 .lost .slot { width: 0.6em; height: 0.8em; margin: 0 0.02em; cursor: crosshair; }
+html[data-theme="dark"] :is(.hero-fig noscript img, html:not(.has-field) .lost .slot) { filter: grayscale(1) brightness(5); }
 html:not(.has-field) .lost .slot { background: url("../img/print.svg") center / contain no-repeat; }
 
 .cs-top { padding-bottom: 8px; }
@@ -422,13 +443,22 @@ code { font-family: var(--mono); font-size: 0.88em; padding: 0.1em 0.35em; borde
 .fig { margin: 2em 0; }
 .fig img { width: 100%; height: auto; border-radius: 3px; background: #fff; }
 .fig figcaption { margin-top: 10px; }
+/* With the lights off, charts turn dark but keep their hues. Photos and
+   screenshots must not be inverted: they are dimmed a little, or have a dark
+   copy of their own (tools/build/dark_figure.py). */
+html[data-theme="dark"] :is(.fig, .cs-visual) img { filter: invert(1) hue-rotate(180deg) brightness(1.08); }
+html[data-theme="dark"] img[src*="-app"] { filter: brightness(0.9); }
+html[data-theme="dark"] img.on-dark { filter: none; }
+html[data-theme="dark"] .cs-visual.is-figure { padding: 0; background: none; }
+html[data-theme="dark"] .on-light, html:not([data-theme="dark"]) .on-dark { display: none; }
+html[data-theme="dark"] .fig img { background: none; }
 .note { padding: 18px 0 18px; border-top: 3px dashed var(--accent); }
 .note + .note { border-top: 1px solid var(--rule); }
 
-.next { display: block; background: var(--ink-ground); color: #bfbae6; text-decoration: none; }
-.next:hover { color: #eaf0e6; }
+.next { display: block; background: var(--ink-ground); color: var(--on-ink-2); text-decoration: none; }
+.next:hover { color: var(--on-ink); }
 .next .wrap { display: flex; flex-direction: column; gap: 14px; padding-block: clamp(48px, 7vw, 104px); }
-.next b { font-size: clamp(3rem, 1.4rem + 6.6vw, 8rem); color: #eaf0e6; }
+.next b { font-size: clamp(3rem, 1.4rem + 6.6vw, 8rem); color: var(--on-ink); }
 .next:hover b { text-decoration: underline; text-decoration-color: var(--accent-on-ink); text-decoration-thickness: 0.045em; text-underline-offset: 0.1em; }
 
 /* ---------- Articles ---------- */
@@ -502,6 +532,7 @@ code { font-family: var(--mono); font-size: 0.88em; padding: 0.1em 0.35em; borde
 @media (max-width: 820px), (max-aspect-ratio: 1/1) {
   :root { --head: 60px; }
   .header-cv { display: none; }
+  .lights { padding: 0 6px; }
   .hero { grid-template-columns: 1fr; align-content: start; gap: 8px; min-height: 0; padding-top: calc(var(--head) + 8px); padding-bottom: 24px; }
   .name { font-size: min(calc((100vw - 2 * var(--pad)) / 3.66), 15rem); margin-left: -0.01em; }
   .hero-fig .slot { height: min(52svh, 104vw); }
@@ -528,6 +559,9 @@ code { font-family: var(--mono); font-size: 0.88em; padding: 0.1em 0.35em; borde
   .slip { inset: auto 0 0 0 !important; width: 100%; max-height: 72svh; padding-bottom: 32px; }
 }
 @media (max-width: 520px) {
+  .lights span { display: none; }
+  .lights { min-width: 40px; justify-content: center; }
+  .lights svg { width: 25px; height: 25px; }
   .facts div { grid-template-columns: 1fr; gap: 2px; }
   .cs-facts { grid-template-columns: 1fr; gap: 22px; }
   .bar, .an-row { grid-template-columns: 1fr; gap: 4px; }
@@ -548,8 +582,15 @@ code { font-family: var(--mono); font-size: 0.88em; padding: 0.1em 0.35em; borde
   @view-transition { navigation: none; }
   .chapter { height: auto; }
 }
-@media print {
+@media print { /* always black on white, whichever theme is on */
+  :root, :root[data-theme="dark"], :root:not([data-theme="dark"]) .ink {
+    --paper: #fff; --card: #fff; --stamp: #000; --text: #000; --text-2: #222; --mute: #555; --rule: #bbb;
+    --accent-text: #b33600; --ink-ground: #fff; --on-ink: #000; --on-ink-2: #555;
+    color-scheme: light;
+  }
   .site-header, .actions, .next, .slot { display: none; }
   .chapter { height: auto; }
-  .ink { background: none; }
+  html[data-theme="dark"] :is(.fig, .cs-visual) img { filter: none; }
+  html[data-theme="dark"] .on-light { display: block; }
+  html[data-theme="dark"] .on-dark { display: none; }
 }

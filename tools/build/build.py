@@ -102,7 +102,7 @@ index = head(
     <figure class="hero-fig">
       {slot("print", "A thumbprint drawn from thousands of ink strokes")}
       <noscript><img src="/assets/img/print.svg" width="540" height="680" alt="A thumbprint"></noscript>
-      <figcaption data-angle>Not a real thumb: grown from an equation, drawn live. Touch it.</figcaption>
+      <figcaption data-angle>Not a real thumb: grown from an equation. Hold it to switch the lights.</figcaption>
     </figure>
   </section>
 

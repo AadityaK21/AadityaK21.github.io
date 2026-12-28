@@ -1,29 +1,9 @@
-/* aadityakumawat.me: everything that isn't the drawing. No dependencies. */
+/* aadityakumawat.me: everything that isn't the drawing (field.js) or the
+   theme (lights.js). No dependencies. */
 (function () {
   "use strict";
   var root = document.documentElement;
   var all = function (q, el) { return Array.prototype.slice.call((el || document).querySelectorAll(q)); };
-
-  /* ---- Light / dark ---- */
-  var toggles = all("[data-theme-toggle]"), themeMeta = document.querySelector('meta[name="theme-color"]');
-  var sync = function () {
-    var dark = root.getAttribute("data-theme") === "dark";
-    toggles.forEach(function (b) {
-      b.setAttribute("aria-pressed", dark ? "true" : "false");
-      b.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
-    });
-    if (themeMeta) themeMeta.setAttribute("content", dark ? "#120c2c" : "#e8ede4");
-  };
-  sync();
-  toggles.forEach(function (b) {
-    b.addEventListener("click", function () {
-      var dark = root.getAttribute("data-theme") !== "dark";
-      if (dark) root.setAttribute("data-theme", "dark"); else root.removeAttribute("data-theme");
-      try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
-      sync();
-      window.dispatchEvent(new Event("themechange"));
-    });
-  });
 
   /* ---- Header: out of the way going down, back going up, and dressed for the
           section underneath it ---- */

@@ -6,12 +6,13 @@ LINKEDIN = "https://www.linkedin.com/in/aaditya-kumawat-9588012b2/"
 CODEFORCES = "https://codeforces.com/profile/codeleon"
 ORCID = "https://orcid.org/0009-0001-2877-2219"
 CV = "/assets/Aaditya_Kumawat_CV.pdf"
-VERSION = "8"
+VERSION = "9"
+THEME_FIRST = "dark"  # what a new visitor sees: "dark" (black) or "light" (paper)
 
 ARROW = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 DOWN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9.5M4.2 7.8 8 11.6l3.8-3.8M3 14.2h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 COPY = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.2" y="5.2" width="8.3" height="8.3" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.8 3.4V3.2a1.2 1.2 0 0 0-1.2-1.2H3.6a1.2 1.2 0 0 0-1.2 1.2v6a1.2 1.2 0 0 0 1.2 1.2h.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
-THEME = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.7a6.3 6.3 0 0 1 0 12.6z" fill="currentColor"/></svg>'
+THEME = '<svg viewBox="0 0 20 20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 14.2V9.6a7 7 0 0 1 14 0v2.6"/><path d="M6.5 16.6V9.7a3.5 3.5 0 0 1 7 0v6.6"/><path d="M10 10v7.4"/></g></svg>'
 BACK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.5 8H3M7 4 3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 
@@ -23,7 +24,7 @@ NAV = [("work", "Work"), ("now", "Now"), ("experience", "Experience"), ("notes",
 def head(title, desc, path, extra="", og="/og.png"):
     url = SITE + path
     return f"""<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="{THEME_FIRST}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -31,7 +32,7 @@ def head(title, desc, path, extra="", og="/og.png"):
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
 <meta name="author" content="Aaditya Kumawat">
-<meta name="theme-color" content="#e8ede4">
+<meta name="theme-color" content="{"#000000" if THEME_FIRST == "dark" else "#e8ede4"}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Aaditya Kumawat">
 <meta property="og:title" content="{title}">
@@ -49,7 +50,7 @@ def head(title, desc, path, extra="", og="/og.png"):
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/atom+xml" title="Notes by Aaditya Kumawat" href="/notes/feed.xml">
 <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script>document.documentElement.classList.add("js");try{{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}}catch(e){{}}</script>
+<script>document.documentElement.classList.add("js");try{{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}}catch(e){{}}</script>
 <link rel="stylesheet" href="/assets/css/site.css?v={VERSION}">
 {extra}</head>
 <body>
@@ -64,7 +65,7 @@ def header(home=False):
   <a class="logo" href="/" aria-label="Aaditya Kumawat, home">Aaditya Kumawat</a>
   <nav class="nav" aria-label="Main">{links}</nav>
   <div class="header-actions">
-    <button class="icon-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode">{THEME}</button>
+    <button class="lights" type="button" data-theme-toggle aria-label="Lights on: switch to the paper theme">{THEME}<span>Lights on</span></button>
     <a class="btn btn-sm header-cv" href="{CV}" download>Download CV</a>
     <button class="icon-btn menu-btn" type="button" popovertarget="menu" aria-label="Menu">{MENU}</button>
   </div>
@@ -86,6 +87,7 @@ def footer():
 </footer>
 <script src="/assets/js/field-data.js?v={VERSION}" defer></script>
 <script src="/assets/js/field.js?v={VERSION}" defer></script>
+<script src="/assets/js/lights.js?v={VERSION}" defer></script>
 <script src="/assets/js/site.js?v={VERSION}" defer></script>
 </body>
 </html>

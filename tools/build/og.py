@@ -29,7 +29,7 @@ CARDS = [
     ("assets/og/st-bemd.png", "stbemd", "ink", "ST-BEMD", "Splitting fingerprints into layers along their ridges, and testing the test."),
 ] + [(f"assets/og/{n['slug']}.png", "print", "paper", TITLES.get(n["slug"], html.escape(n["title"])), html.escape(n["dek"])) for n in notes.NOTES]
 
-PAGE = """<!doctype html><html class="js"><head><meta charset="utf-8"><link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/css/site.css">
+PAGE = """<!doctype html><html class="js" data-theme="dark"><head><meta charset="utf-8"><link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/css/site.css">
 <style>
 html,body{{margin:0;width:1200px;height:630px;overflow:hidden}}
 main{{width:1200px;height:630px;padding:56px 60px 52px;display:grid;grid-template-columns:minmax(0,1fr) {side}px;column-gap:28px;grid-template-rows:minmax(0,1fr) auto;row-gap:20px;background:var(--paper)}}
@@ -43,7 +43,7 @@ h1.name{{font-size:167px}}
 <div class="f"><div class="slot" data-form="{form}"></div></div><div class="b">{by}</div></main>
 <script src="/assets/js/field-data.js"></script><script src="/assets/js/field.js"></script></body></html>"""
 
-ICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="{r}" fill="#2d1c93"/><g fill="none" stroke="#eaf0e6" stroke-width="6" stroke-linecap="round"><path d="M12 45V31a20 20 0 0 1 40 0v8"/><path d="M22 52V31a10 10 0 0 1 20 0v20"/><path d="M32 32v22" stroke="#ff6a26"/></g></svg>
+ICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="54" y2="0"><stop offset="0" stop-color="#40b0ff"/><stop offset=".5" stop-color="#e2e8ff"/><stop offset="1" stop-color="#ff5c9e"/></linearGradient></defs><rect width="64" height="64" rx="{r}" fill="#000"/><g fill="none" stroke="url(#g)" stroke-width="6" stroke-linecap="round"><path d="M12 45V31a20 20 0 0 1 40 0v8"/><path d="M22 52V31a10 10 0 0 1 20 0v20"/><path d="M32 32v22" stroke="#ff5a14"/></g></svg>
 """
 
 

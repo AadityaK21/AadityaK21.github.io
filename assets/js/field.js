@@ -12,6 +12,9 @@
      height of the slot.
    - Each frame projects the shape on screen and the one arriving next, and
      blends the two stroke by stroke.
+   - On paper the strokes are ink. In the black theme they are the light source:
+     each takes its colour from the way it points, so a print shows its own
+     orientation map, and the pointer works as a lamp.
    - WebGL draws the strokes. If it is missing, a 2D canvas does the same job. */
 (function () {
   "use strict";
@@ -78,12 +81,14 @@
     for (i = 0; i < ridges.length; i++) for (j = 1; j < ridges[i].length; j++) total += Math.hypot(ridges[i][j][0] - ridges[i][j - 1][0], ridges[i][j][1] - ridges[i][j - 1][1]);
     var step = total / n, out = [], next = step / 2, run = 0;
     for (i = 0; i < ridges.length; i++) {
+      var first = run, last = run;
+      for (j = 1; j < ridges[i].length; j++) last += Math.hypot(ridges[i][j][0] - ridges[i][j - 1][0], ridges[i][j][1] - ridges[i][j - 1][1]);
       for (j = 1; j < ridges[i].length; j++) {
         var a = ridges[i][j - 1], b = ridges[i][j];
         var len = Math.hypot(b[0] - a[0], b[1] - a[1]);
         while (out.length < n && next <= run + len) {
           var t = len ? (next - run) / len : 0;
-          out.push([mix(a[0], b[0], t), mix(a[1], b[1], t), len ? (b[0] - a[0]) / len : 1, len ? (b[1] - a[1]) / len : 0, mix(a[2], b[2], t)]);
+          out.push([mix(a[0], b[0], t), mix(a[1], b[1], t), len ? (b[0] - a[0]) / len : 1, len ? (b[1] - a[1]) / len : 0, mix(a[2], b[2], t) * (0.3 + 0.7 * smooth(0, 0.028, Math.min(next - first, last - next)))]);
           next += step;
         }
         run += len;
@@ -96,6 +101,7 @@
 
   var lens = { x: 0, y: 0, on: 0, want: 0, angle: 0 };
   var ripple = { x: 0, y: 0, t: -99 };
+  var press = { on: false, v: 0, go: null }; // a finger held on the print, 0 to 1
   var intro = still ? 1 : 0;
 
   var build = {
@@ -121,11 +127,11 @@
         for (var j = 0; j < N; j++) {
           var p = c[j], x = p[0], y = p[1], k = j * 3, r = r0[j];
           var wave = Math.sin(r * 10 - t * 1.2);
-          var z = 0.36 * (1 - 0.8 * x * x - 0.62 * y * y) + 0.012 * wave;
-          var a = 0, grow = 1;
+          var z = 0.36 * (1 - 0.8 * x * x - 0.62 * y * y) * (1 - 0.55 * press.v) + 0.012 * wave;
+          var a = press.v > 0 ? smooth(0, 0.1, press.v * 1.3 - r) : 0, grow = 1 + 0.3 * a;
           if (lens.on > 0.01) {
             var lx = x - lens.x, ly = y - lens.y, q = Math.exp(-(lx * lx + ly * ly) / 0.03) * lens.on;
-            z += 0.1 * q; a = smooth(0.25, 0.6, q); grow += 0.25 * q;
+            z += 0.1 * q; a = Math.max(a, smooth(0.25, 0.6, q)); grow += 0.25 * q;
           }
           if (ringOn) {
             var d = Math.hypot(x - ripple.x, y - ripple.y) - age * 1.05;
@@ -176,7 +182,7 @@
               var x = -SPAN / 2 + SPAN * m / M;
               var k = Math.floor((((x + 5 + off) % PER) / PER) * RES) % RES;
               var h = amp[a][k], y = row + sy * h, z = cz * h;
-              if (m) put(s, n++, px, py, pz, x, y, z, 0.0085 * smooth(0, 0.12, SPAN / 2 - Math.abs(x)), both[k] * (gate[a][k] > 0.25 ? 1 : 0));
+              if (m) put(s, n++, px, py, pz, x, y, z, 0.0085 * (l === 4 ? 1 : smooth(0, 0.08, h)) * smooth(0, 0.12, SPAN / 2 - Math.abs(x)), both[k] * (gate[a][k] > 0.25 ? 1 : 0));
               px = x; py = y; pz = z;
             }
           }
@@ -475,16 +481,23 @@
     colors.strokeInk = rgb(cs.getPropertyValue("--stroke-on-ink"));
     colors.accent = rgb(cs.getPropertyValue("--accent"));
     colors.accentInk = rgb(cs.getPropertyValue("--accent-on-ink"));
+    neon = root.getAttribute("data-theme") === "dark";
   };
+  // stroke direction to colour, for the black theme: along, rising, upright, falling
+  var RING = [[0.85, 0.9, 1], [0.25, 0.68, 1], [0.5, 0.3, 1], [1, 0.36, 0.62]];
+  var neon = false, flash = 0, lamp = { x: 0, y: 0, tx: 0, ty: 0, on: 0, want: 0 };
 
-  var VS = "#version 300 es\nin vec2 c;in vec4 s;in vec3 w;uniform vec2 r;uniform float d,q;out vec2 l;flat out vec4 v;" +
+  var VS = "#version 300 es\nin vec2 c;in vec4 s;in vec3 w;uniform vec2 r;uniform float d,q,g,f;uniform vec4 m;uniform vec3 n0[4];out vec2 l;flat out vec4 v;flat out vec3 u;" +
     "void main(){float n=length(s.zw);vec2 t=n>1e-4?s.zw/n:vec2(1.,0.);float h=max(w.x*.5,.4/d);float p=1./d;" +
-    "l=vec2(c.x*(n+.35*p),c.y*(h+p));v=vec4(n,h,w.yz);if(w.x<.03||(w.y>.5)!=(q>.5)){gl_Position=vec4(2.,2.,0.,1.);return;}" +
-    "vec2 z=s.xy+t*l.x+vec2(-t.y,t.x)*l.y;gl_Position=vec4(z.x/r.x*2.-1.,1.-z.y/r.y*2.,0.,1.);}";
-  var FS = "#version 300 es\nprecision highp float;in vec2 l;flat in vec4 v;uniform vec2 r;uniform float d;uniform vec4 b;" +
+    "l=vec2(c.x*(g>0.?n:n+.35*p),c.y*(h+p+g));v=vec4(n,h,w.yz);if(w.x<.03||(q<1.5&&(w.y>.5)!=(q>.5))){gl_Position=vec4(2.,2.,0.,1.);return;}" +
+    "vec2 z=s.xy+t*l.x+vec2(-t.y,t.x)*l.y;gl_Position=vec4(z.x/r.x*2.-1.,1.-z.y/r.y*2.,0.,1.);" +
+    "float a=fract(-atan(t.y,t.x)/3.14159265+m.w)*4.;int i=int(a);u=mix(n0[i&3],n0[(i+1)&3],fract(a));" + // the ring of colours
+    "vec2 k=s.xy-m.xy;u*=mix(.95,.68+.56*exp(-dot(k,k)/9e4),m.z)*(1.+f);}";
+  var FS = "#version 300 es\nprecision highp float;in vec2 l;flat in vec4 v;flat in vec3 u;uniform vec2 r;uniform float d,g,e0;uniform vec4 b;" +
     "uniform vec3 k0,k1,a0,a1;out vec4 o;void main(){float e=abs(l.y)-v.y;" +
+    "if(g>0.){float x=max(e,0.)/g;o=vec4(mix(u,a1,clamp(v.z,0.,1.))*v.w*.13*exp(-4.*x*x)*(1.-x),0.);return;}" + // the halo only adds light
     "float a=clamp(.5-e*d,0.,1.);if(a<=0.)discard;a*=v.w;float y=r.y-gl_FragCoord.y/d;" +
-    "bool i=(y>b.x&&y<b.y)||(y>b.z&&y<b.w);vec3 k=mix(i?k1:k0,i?a1:a0,clamp(v.z,0.,1.));o=vec4(k*a,a);}";
+    "bool i=(y>b.x&&y<b.y)||(y>b.z&&y<b.w);vec3 k=mix(mix(i?k1:k0,min(u+.12,1.),e0),i?a1:a0,clamp(v.z,0.,1.));o=vec4(k*a,a);}";
 
   var gl = null, loc = null, ibuf = null, ctx2d = null;
   var initGL = function () {
@@ -498,7 +511,7 @@
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { if (!gl.isContextLost()) console.warn("field: shader failed", gl.getProgramInfoLog(pr)); return false; }
     gl.useProgram(pr);
     loc = {};
-    ["r", "d", "q", "b", "k0", "k1", "a0", "a1"].forEach(function (u) { loc[u] = gl.getUniformLocation(pr, u); });
+    ["r", "d", "q", "g", "f", "m", "n0", "e0", "b", "k0", "k1", "a0", "a1"].forEach(function (u) { loc[u] = gl.getUniformLocation(pr, u); });
     var quad = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -534,7 +547,17 @@
       gl.uniform3fv(loc.k1, colors.strokeInk);
       gl.uniform3fv(loc.a0, colors.accent);
       gl.uniform3fv(loc.a1, colors.accentInk);
+      gl.uniform1f(loc.e0, neon ? 1 : 0);
+      gl.uniform1f(loc.f, flash);
+      gl.uniform4f(loc.m, lamp.x, lamp.y, lamp.on, tilt.x * 0.07 - tilt.y * 0.04 + (still ? 0 : 0.025 * Math.sin(lastT * 0.35))); // the colours slide a little, like foil
+      gl.uniform3fv(loc.n0, RING[0].concat(RING[1], RING[2], RING[3]));
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, buf);
+      if (neon && glow) {
+        gl.uniform1f(loc.g, 13 + 26 * flash);
+        gl.uniform1f(loc.q, 2);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N);
+      }
+      gl.uniform1f(loc.g, 0);
       for (var pass = 0; pass < 2; pass++) { // marked strokes go on top
         gl.uniform1f(loc.q, pass);
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N);
@@ -547,13 +570,17 @@
     if (!buf) return;
     c.lineCap = "butt";
     var css = function (v) { return "rgb(" + v.map(function (x) { return Math.round(x * 255); }).join(",") + ")"; };
-    var pal = [css(colors.stroke), css(colors.accent), css(colors.strokeInk), css(colors.accentInk)];
+    var pal = [css(colors.stroke), css(colors.accent), css(colors.strokeInk), css(colors.accentInk)], ring = [];
+    if (neon) for (var h = 0; h < 24; h++) {
+      var from = RING[Math.floor(h / 6)], to = RING[(Math.floor(h / 6) + 1) % 4];
+      ring.push(css(from.map(function (x, j) { return mix(x, to[j], (h % 6) / 6); })));
+    }
     for (var top = 0; top < 2; top++) for (var i = 0; i < N * 7; i += 7) {
       if (buf[i + 4] < 0.03 || (buf[i + 5] > 0.5) !== (top === 1)) continue;
       var y = buf[i + 1], ink = (y > bands[0] && y < bands[1]) || (y > bands[2] && y < bands[3]);
       var l = Math.hypot(buf[i + 2], buf[i + 3]) || 1, e = 1 + 0.4 / l; // a hair longer, so joins close
       c.globalAlpha = buf[i + 6];
-      c.strokeStyle = pal[(ink ? 2 : 0) + top];
+      c.strokeStyle = neon && !top ? ring[((Math.round(-Math.atan2(buf[i + 3], buf[i + 2]) / PI * 24) % 24) + 24) % 24] : pal[(ink ? 2 : 0) + top];
       c.lineWidth = Math.max(0.6, buf[i + 4]);
       c.beginPath();
       c.moveTo(buf[i] - buf[i + 2] * e, y - buf[i + 3] * e);
@@ -602,7 +629,7 @@
   };
 
   var onScreen = function (st) { return st.rect.width > 0 && st.rect.bottom > -CH * 0.25 && st.rect.top < CH * 1.25; };
-  var t0 = performance.now(), lastT = 0, raf = 0, cleared = false, slow = 0, tired = false;
+  var t0 = performance.now(), lastT = 0, raf = 0, cleared = false, slow = 0, tired = false, glow = true;
 
   var frame = function (now) {
     raf = 0;
@@ -612,6 +639,12 @@
     tilt.x += (tilt.tx - tilt.x) * (1 - Math.exp(-dt * 5));
     tilt.y += (tilt.ty - tilt.y) * (1 - Math.exp(-dt * 5));
     lens.on += (lens.want - lens.on) * (1 - Math.exp(-dt * 9));
+    lamp.on += (lamp.want - lamp.on) * (1 - Math.exp(-dt * 3));
+    lamp.x += (lamp.tx - lamp.x) * (1 - Math.exp(-dt * 7));
+    lamp.y += (lamp.ty - lamp.y) * (1 - Math.exp(-dt * 7));
+    flash = flash < 0.004 ? 0 : flash * Math.exp(-dt * 2.6);
+    press.v = clamp(press.v + (press.on ? dt / 0.75 : -dt / 0.3), 0, 1);
+    if (press.on && press.v >= 1) { press.on = false; press.go(); }
 
     var target = measure();
     if (pos < 0 || still) pos = still ? Math.round(target) : target;
@@ -633,10 +666,10 @@
       root.setAttribute("data-shape", (f > 0.5 ? B : A).name);
     } else if (!cleared) { cleared = true; draw(null); }
 
-    // Machines that cannot keep up first get 1x pixels, then a drawing that only
-    // moves when the page does.
+    // Machines that cannot keep up first lose the halo, then get 1x pixels, then a
+    // drawing that only moves when the page does.
     if (!still && dt > 0.034) slow += dt > 0.1 ? 4 : 1; else if (slow > 0) slow -= 0.5;
-    if (slow > 45 && !tired) { slow = 0; if (maxDpr > 1) { maxDpr = 1; resize(); } else tired = true; }
+    if (slow > 45 && !tired) { slow = 0; if (neon && glow) glow = false; else if (maxDpr > 1) { maxDpr = 1; resize(); } else tired = true; }
     if (document.hidden) return;
     if (!still && (!tired || intro < 1 || pos !== target)) raf = requestAnimationFrame(frame);
   };
@@ -657,6 +690,7 @@
     canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); if (raf) cancelAnimationFrame(raf); raf = 0; });
     canvas.addEventListener("webglcontextrestored", function () { initGL(); kick(); });
     resize();
+    if (neon && !still) flash = 1.2;
     root.classList.add("has-field");
     kick();
     // build the shapes further down the page while nothing else is happening
@@ -668,7 +702,20 @@
   var rT;
   window.addEventListener("resize", function () { clearTimeout(rT); rT = setTimeout(function () { resize(); kick(); }, 80); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { lastT = (performance.now() - t0) / 1000; kick(); } });
-  window.addEventListener("themechange", function () { readColors(); kick(); });
+  window.addEventListener("themechange", function () { readColors(); flash = neon && !still ? 1 : 0; kick(); });
+
+  // lights.js asks where the thumbprint is, so the theme change can grow out of it
+  window.FIELD = {
+    print: function () {
+      for (var i = 0; i < stages.length; i++) {
+        var st = stages[i], s = shapes[st.name];
+        if (!s || !s.touch || !s.view || root.getAttribute("data-shape") !== st.name) continue;
+        var r = st.el.getBoundingClientRect();
+        if (r.bottom > 80 && r.top < window.innerHeight - 80 && Math.abs(pos - i) < 0.06) return { x: s.view.cx, y: s.view.cy, S: s.view.S, rot: s.rot };
+      }
+      return null;
+    }
+  };
   window.addEventListener("scroll", kick, { passive: true });
   stillQuery.addEventListener("change", function () { still = stillQuery.matches; intro = 1; kick(); });
 
@@ -676,7 +723,10 @@
     if (e.pointerType === "touch") return;
     tilt.tx = e.clientX / window.innerWidth * 2 - 1;
     tilt.ty = e.clientY / window.innerHeight * 2 - 1;
+    if (!lamp.want) { lamp.x = e.clientX; lamp.y = e.clientY; }
+    lamp.tx = e.clientX; lamp.ty = e.clientY; lamp.want = 1;
   }, { passive: true });
+  root.addEventListener("pointerleave", function () { lamp.want = 0; });
 
   // the print answers to the pointer
   stages.forEach(function (st) {
@@ -695,11 +745,21 @@
       if (out) out.textContent = a === null ? idleText : "Ridge direction here: " + a + "°";
       if (still) { lens.on = 1; kick(); }
     });
+    // A tap sends a ripple. Holding, as on a phone's reader, switches the lights.
+    var go = function () { if (out) out.textContent = idleText; window.dispatchEvent(new Event("lights")); }, timer = 0;
     st.el.addEventListener("pointerdown", function (e) {
-      var p = local(e);
-      if (!p || still) return;
-      ripple.x = p.x; ripple.y = p.y; ripple.t = (performance.now() - t0) / 1000;
+      if (e.button) return;
+      if (still) { timer = setTimeout(go, 750); return; }
+      press.on = true; press.go = go;
     });
+    var up = function (e) {
+      clearTimeout(timer);
+      var p = press.on && e.type === "pointerup" && local(e);
+      press.on = false;
+      if (p) { ripple.x = p.x; ripple.y = p.y; ripple.t = (performance.now() - t0) / 1000; }
+    };
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function (n) { st.el.addEventListener(n, up); });
+    st.el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     var leave = function () { lens.want = 0; if (still) { lens.on = 0; kick(); } if (out) out.textContent = idleText; };
     st.el.addEventListener("pointerleave", leave);
     st.el.addEventListener("pointercancel", leave);
