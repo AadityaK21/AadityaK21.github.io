@@ -327,10 +327,11 @@
   var tops = [], ends = [], scroll = 0, speed = 0;
   var measure = function () { tops = stages.map(function (s) { return s.el.getBoundingClientRect().top + window.scrollY; }); ends = stages.map(function (s, i) { return i + 1 < stages.length ? tops[i + 1] : document.documentElement.scrollHeight; }); };
   var place = function () { // which two shapes, and how far between them
-    // the pool goes flat before any reading text arrives, so it starts earlier
-    var lead = function (s) { return s.name === "calm" ? 1.3 : 0.94; };
-    for (var i = stages.length - 1; i > 0 && tops[i] > scroll + vh * lead(stages[i]); i--);
-    var m = i === 0 ? 1 : clamp((scroll + vh * lead(stages[i]) - tops[i]) / (vh * (stages[i].name === "calm" ? 0.62 : 0.82)), 0, 1);
+    // the pool goes flat before any reading text arrives, so that starts earlier,
+    // but never before the shape above it has had its moment
+    var from = function (i) { return stages[i].name === "calm" ? Math.max(tops[i] - vh * 1.3, tops[i - 1] + vh * 0.06) : tops[i] - vh * 0.94; };
+    for (var i = stages.length - 1; i > 0 && from(i) > scroll; i--);
+    var m = i === 0 ? 1 : clamp((scroll - from(i)) / (vh * (stages[i].name === "calm" ? 0.62 : 0.82)), 0, 1);
     var A = stages[Math.max(0, i - 1)], B = stages[i];
     return { a: A.name, b: B.name, as: A.side, bs: B.side, m: m, i: i, held: clamp((scroll - tops[i]) / Math.max(1, ends[i] - tops[i] - vh), 0, 1), long: ends[i] - tops[i] < vh * 4 };
   };
