@@ -259,7 +259,7 @@ figcaption { max-width: 46em; }
 .chapter-text { grid-column: 1 / 7; grid-row: 1; align-self: center; max-width: 45rem; }
 .chapter-l .chapter-text { grid-column: 7 / 13; justify-self: end; width: 100%; }
 .chapter .caption { grid-column: 1 / 6; grid-row: 2; max-width: 33em; margin: 0; padding-top: 16px; border-top: 1px solid var(--rule); }
-.chapter-l .caption { grid-column: 7 / 12; }
+.chapter-l .caption { grid-column: 7 / 13; margin-left: max(0px, 100% - 45rem); } /* in line with the text above it */
 .chapter-title { font-size: clamp(2.75rem, 5.7vw, 7.25rem); margin-left: -0.045em; }
 .chapter-title a { color: inherit; text-decoration: none; }
 .chapter-title a:hover .l { font-weight: 700; }
@@ -491,6 +491,14 @@ html:not(.js) .hero-note { visibility: hidden; }
 :is([data-stage="sextant"], [data-stage="hub"])[data-side="r"]::after, .cs-top:is([data-stage="sextant"], [data-stage="hub"])[data-side="r"] .wrap::after { transform: scaleX(-1); }
 /* the pictures are of the dark room; light pages go without */
 html:not([data-theme="dark"]) [data-stage] { --still: none; }
+/* with script but no graphics card, short films play over the pictures */
+.film { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; pointer-events: none; opacity: 0; transition: opacity 0.9s ease; }
+.film.on { opacity: 1; }
+.now-top .film { bottom: auto; height: 100svh; }
+/* no hard edges where one picture ends and the next section begins */
+.film, :is(.no-liquid, html:not(.js)) :is(.hero, .chapter-in, .now-top, .contact, .cs-top .wrap, .lost)::after { mask-image: linear-gradient(transparent, #000 16%, #000 80%, transparent); }
+:is(.hero, .cs-top .wrap, .lost) .film, :is(.no-liquid, html:not(.js)) :is(.hero, .cs-top .wrap, .lost)::after { mask-image: linear-gradient(#000 80%, transparent); }
+:is([data-stage="sextant"], [data-stage="hub"])[data-side="r"] .film { transform: scaleX(-1); }
 
 /* ---------- Smaller screens ---------- */
 
@@ -546,6 +554,9 @@ html:not([data-theme="dark"]) [data-stage] { --still: none; }
   :is(.no-liquid, html:not(.js)) :is(.hero, .chapter-in, .now-top, .contact, .cs-top .wrap, .lost)::after { inset: 0 0 auto; height: 62svh; background-position: 92% 50%; }
   :is(.no-liquid, html:not(.js)) .hero.hero::after { background-position: 50% 50%; }
   :is(.no-liquid, html:not(.js)) :is([data-stage="sextant"], [data-stage="hub"]).chapter .chapter-in::after { background-position: 4% 50%; }
+  .film.film { inset: 0 0 auto; height: 62svh; object-position: 92% 50%; }
+  .hero .film { object-position: 50% 50%; }
+  :is([data-stage="sextant"], [data-stage="hub"]).chapter .film { object-position: 4% 50%; }
   .slip { inset: auto 0 0 0 !important; width: 100%; max-height: 72svh; padding-bottom: 34px; border-radius: 22px 22px 0 0; }
 }
 @media (max-width: 520px) {
@@ -585,7 +596,7 @@ html:not([data-theme="dark"]) [data-stage] { --still: none; }
 }
 @media print { /* always black on white, whichever theme is on */
   :root, :root[data-theme="dark"] { --bg: #fff; --card: #fff; --ink: #000; --text: #000; --text-2: #222; --mute: #555; --rule: #bbb; --accent-text: #b23000; color-scheme: light; }
-  .liquid, .site-header, .actions, .next, .hero-note, .pad { display: none; }
+  .liquid, .film, .site-header, .actions, .next, .hero-note, .pad { display: none; }
   .chapter, .statement, .hero, .now-top, .contact-in, .chapter-in, .statement-in, .cs-top .wrap { height: auto; min-height: 0; padding-block: 12px; position: static; }
   [class*="chapter-in"]::before, .now-top::before, .cs-top::before { display: none; }
   .lit > span, .rise, .l, .name .l { opacity: 1 !important; transform: none !important; animation: none !important; font-stretch: inherit !important; font-weight: inherit !important; }

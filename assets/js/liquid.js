@@ -27,10 +27,47 @@
   var mix = function (a, b, t) { return a + (b - a) * t; };
   var smooth = function (a, b, x) { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 
+  // No graphics card to draw with (Chrome with acceleration off, remote desktops):
+  // play short films of the pool instead, made by tools/build/pictures.py.
+  var films = function () {
+    root.classList.add("no-liquid");
+    var note = document.querySelector(".hero-note");
+    if (note) note.textContent = "Press and hold the print to switch the lights.";
+    var timer = 0, lift = function () { clearTimeout(timer); };
+    document.querySelectorAll("[data-hold]").forEach(function (el) {
+      el.addEventListener("pointerdown", function (e) { if (!e.button) timer = setTimeout(function () { window.dispatchEvent(new Event("lights")); }, 800); });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(function (n) { el.addEventListener(n, lift); });
+      el.addEventListener("contextmenu", function (e) { if (e.pointerType === "touch") e.preventDefault(); });
+    });
+    if (calm.matches || !window.IntersectionObserver || (navigator.connection && navigator.connection.saveData)) return;
+    var list = [], load = function (f) {
+      f.v.classList.remove("on");
+      f.v.src = "/assets/film/" + f.name + (root.getAttribute("data-theme") === "light" ? "-light" : "") + ".mp4";
+      f.v.play().catch(function () {});
+    };
+    var watch = new IntersectionObserver(function (seen) {
+      seen.forEach(function (e) {
+        var f = list.filter(function (f) { return f.host === e.target; })[0];
+        f.near = e.isIntersecting;
+        if (!f.near) f.v.pause(); else if (f.v.src) f.v.play().catch(function () {}); else load(f);
+      });
+    }, { rootMargin: "50% 0px" });
+    document.querySelectorAll("[data-stage]").forEach(function (el) {
+      var name = el.getAttribute("data-stage"), hosts = ".hero, .chapter-in, .now-top, .contact, .lost, .cs-top .wrap", host = el.matches(hosts) ? el : el.querySelector(hosts);
+      if (name === "calm" || name === "macro" || !host) return;
+      var v = document.createElement("video");
+      v.className = "film"; v.muted = v.loop = v.playsInline = true; v.preload = "none"; v.disablePictureInPicture = true;
+      v.setAttribute("aria-hidden", "true"); v.tabIndex = -1;
+      v.addEventListener("playing", function () { v.classList.add("on"); });
+      host.appendChild(v); list.push({ v: v, host: host, name: name, near: false }); watch.observe(host);
+    });
+    window.addEventListener("themechange", function () { list.forEach(function (f) { if (f.near) load(f); else { f.v.classList.remove("on"); f.v.removeAttribute("src"); } }); });
+  };
+
   var gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, powerPreference: "high-performance", failIfMajorPerformanceCaveat: !query.has("softgl") });
   var full = gl && gl.getExtension("EXT_color_buffer_float");
   var half = gl && (full || gl.getExtension("EXT_color_buffer_half_float"));
-  if (!gl || !half) { root.classList.add("no-liquid"); return; }
+  if (!gl || !half) { films(); return; }
   gl.getExtension("OES_texture_float_linear");
 
   /* ------------------------------------------------------------------ shaders */
@@ -401,7 +438,7 @@
     use(P.up);
     for (i = ups.length - 1; i >= 0; i--) { into(ups[i]); unit = 0; set({ t: src, b: chain[i], px: [1 / src.w, 1 / src.h], k: 0.95 }); tri(); src = ups[i]; }
     use(P.fin); into(null);
-    set({ c: scene.color, d1: chain[0], d2: chain[1], d3: chain[2], bl: ups[0], size: [canvas.width, canvas.height], T: still ? 1 : T, day: day, bloom: mix(0.045, 0.012, day), expo: 1, paper: PAPER });
+    set({ c: scene.color, d1: chain[0], d2: chain[1], d3: chain[2], bl: ups[0], size: [canvas.width, canvas.height], T: still || window.LIQUID.hand ? 1 : T, day: day, bloom: mix(0.045, 0.012, day), expo: 1, paper: PAPER });
     tri();
   };
   // the studio lights catch, stutter and come on
@@ -410,7 +447,7 @@
   var slow = 0, frames = 0;
   var frame = function (now) {
     raf = 0;
-    if (!ready) return;
+    if (!ready || window.LIQUID.hand) return;
     var dt = clamp((now - last) / 1000, 0.001, 0.05), real = (now - last) / 1000; last = now;
     var y = window.scrollY; speed += ((y - scroll) / dt - speed) * 0.2; scroll = y;
     if (!still) T += dt;
@@ -461,11 +498,13 @@
   calm.addEventListener("change", function () { still = calm.matches; settle = true; kick(); });
   if (window.ResizeObserver) new ResizeObserver(function () { if (ready) { buildView(); measure(); settle = settle || still; kick(); } }).observe(document.body);
   window.addEventListener("resize", function () { if (ready) { buildView(); measure(); kick(); } });
-  canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); ready = false; root.classList.remove("has-liquid"); root.classList.add("no-liquid"); });
+  canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); ready = false; root.classList.remove("has-liquid"); films(); });
 
   window.LIQUID = {
     cut: false, seed: seed, level: function () { return level; }, chip: chip, errors: fail,
-    freeze: function (t) { T = t; }, // for the picture scripts
+    // for the picture scripts: hold a moment, or turn the film by hand
+    freeze: function (t) { T = t; }, hand: false,
+    step: function (t, dt) { T = t; day = dayWant; if (ready) draw(dt); return ready; },
     drop: function (p, x, y) { drops.push({ x: x === undefined ? (Math.random() - 0.5) * 2 : x, y: y === undefined ? (Math.random() - 0.5) * 1.6 : y, p: p || 1, r: 0.01 }); },
     print: function () { if (!ready || !pose) return null; var c = toScreen(0, 0.05, 0); return { x: c[0], y: c[1], S: c[2] * 1.05, rot: [0, 0, 0] }; },
     // the theme has changed: show it at once, without waiting for the next frame
@@ -476,7 +515,7 @@
   var par = gl.getExtension("KHR_parallel_shader_compile");
   var begin = function () {
     if (par) for (var k in P) if (!gl.getProgramParameter(P[k].p, par.COMPLETION_STATUS_KHR)) { setTimeout(begin, 16); return; }
-    for (k in P) if (!P[k].ok()) { console.error(fail.join("\n")); root.classList.add("no-liquid"); return; }
+    for (k in P) if (!P[k].ok()) { console.error(fail.join("\n")); films(); return; }
     buildSim(); buildView(); measure(); scroll = window.scrollY;
     var seen = false; try { seen = sessionStorage.getItem("seen"); sessionStorage.setItem("seen", "1"); } catch (e) {}
     ready = true; last = performance.now(); T = still ? 6 : 0; born = still ? -10 : seen || !document.body.classList.contains("home") ? -1.1 : 0;

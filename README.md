@@ -20,6 +20,7 @@ Behind every page is one pool of black liquid metal, simulated and drawn live on
 | `assets/js/lights.js` | The black and white themes, and the thumbprint that presses one over the other |
 | `assets/js/site.js` | Letters and digits that animate in, header, phone menu, number slips, copy-email button, clock, last GitHub push |
 | `assets/img/` | Project figures, and `still-*.webp`: pictures of the liquid for browsers without WebGL or JavaScript |
+| `assets/film/` | Short loops of the liquid, in both themes, played when the browser has no graphics card to draw with (for example Chrome with graphics acceleration turned off) |
 | `assets/fonts/` | Mona Sans variable font (SIL Open Font License), self-hosted |
 | `assets/Aaditya_Kumawat_CV.pdf` | The CV behind every "Download CV" button. Replace the file to update it |
 | `notes/` | Notes index, one folder per note, and `feed.xml` (Atom) |
@@ -36,7 +37,7 @@ The HTML is generated. Edit the content in `tools/build/` (`build.py` for the ho
 python3 tools/build/build.py
 ```
 
-`tools/build/pictures.py` regenerates the preview images, the icons and the still pictures of the liquid, using the Chrome or Edge on your machine (needs Pillow). To look at the site locally, run `python3 -m http.server 8765` and open http://localhost:8765. Small text fixes can also be made directly in the HTML, but they will be overwritten the next time the generator runs.
+`tools/build/pictures.py` regenerates the preview images, the icons and the still pictures of the liquid, using the Chrome or Edge on your machine (needs Pillow). `python tools/build/pictures.py films` records the loops again (needs ffmpeg too). To look at the site locally, run `python3 -m http.server 8765` and open http://localhost:8765. Small text fixes can also be made directly in the HTML, but they will be overwritten the next time the generator runs.
 
 Visitor counts: not set up yet. To add GoatCounter, create the account `aadityakumawat` at goatcounter.com, then add its script tag to `footer()` in `tools/build/common.py` and rebuild.
 

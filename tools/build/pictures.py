@@ -2,6 +2,10 @@
 or JavaScript, the favicon and the touch icon.
 
     python tools/build/pictures.py [cards] [stills] [icons]
+    python tools/build/pictures.py films [shape ...]
+
+Films are the short loops shown where there is no graphics card to draw with.
+They need ffmpeg as well, and are only made when asked for.
 
 Uses the Chrome or Edge already on the machine (set CHROME to point at another
 one) and draws everything with the site's own stylesheet and liquid.js, so the
@@ -64,6 +68,34 @@ main>div{{position:absolute;left:54px;right:54px}}
 }})();
 </script></body></html>"""
 
+# name: start and length in seconds. Lengths follow each shape's own rhythm, and
+# starts are placed so that the slow drift of the camera is the same at both ends.
+FILMS = {"print": (17.44, 10), "nanoserve": (17.44, 10), "sextant": (19.3, 6.25), "legal": (13.35, 18.18), "hub": (16.44, 12), "stbemd": (19.82, 5.24), "speech": (18.44, 8), "sign": (17.44, 10)}
+FPS, FADE = 30, 0.6
+
+FILM = """<!doctype html><html lang="en" class="js" data-theme="{theme}"><head><meta charset="utf-8"><link rel="stylesheet" href="/assets/css/site.css">
+<style>html,body{{margin:0;overflow:hidden}}.liquid{{opacity:1;width:1600px;height:1000px}}</style></head>
+<body><canvas class="liquid"></canvas><main data-stage="{shape}" data-side=""></main>
+<script src="/assets/js/field-data.js"></script><script src="/assets/js/liquid.js"></script>
+<script>
+(async function () {{
+  var c = document.querySelector("canvas"), pause = function (ms) {{ return new Promise(function (r) {{ setTimeout(r, ms); }}); }}, posts = [];
+  var o = document.createElement("canvas"), x = o.getContext("2d"); o.width = 1440; o.height = 900; x.imageSmoothingQuality = "high";
+  var send = function (n, go, b) {{ return fetch("/_frame/{name}/" + String(n).padStart(4, "0"), {{ method: "POST", body: b }}).catch(function (e) {{ if (go > 20) throw e; return pause(100).then(function () {{ return send(n, go + 1, b); }}); }}); }};
+  await pause(2500); LIQUID.hand = true; // the print has grown and the shape has arrived
+  while (!LIQUID.step({start}, 1 / 30)) await pause(100);
+  for (var i = -60; i < {frames}; i++) {{ // the first two seconds only settle the surface
+    var s = i / {fps}, t = "{shape}" === "hub" ? 22.44 + 2.5 * Math.sin(2 * Math.PI * s / {length}) : {start} + s;
+    LIQUID.step(t, 1 / {fps});
+    if (i < 0) {{ if (i % 10 === 0) await pause(0); continue; }}
+    x.drawImage(c, 0, 0, 1440, 900);
+    posts.push(new Promise(function (r) {{ o.toBlob(r, "image/jpeg", 0.95); }}).then(send.bind(null, i, 0)));
+    if (posts.length > 7) await posts.shift(); else await pause(0);
+  }}
+  await Promise.all(posts); fetch("/_done/{name}");
+}})();
+</script></body></html>"""
+
 FROZEN = {"hub": 0.4, "sextant": 3.4, "legal": 15.5, "stbemd": 1.5, "speech": 2.6}  # the moment of its loop each shape is shown at
 
 ICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="{r}" fill="#000"/><g fill="none" stroke="#f5f4f0" stroke-width="6" stroke-linecap="round"><path d="M12 45V31a20 20 0 0 1 40 0v8"/><path d="M22 52V31a10 10 0 0 1 20 0v20"/><path d="M32 32v22" stroke="#ff4d12"/></g></svg>
@@ -120,6 +152,13 @@ def main():
         def log_message(self, *a):
             pass
 
+        def do_POST(self):  # one frame of a film
+            _, _, name, n = self.path.split("/")
+            os.makedirs(os.path.join(tmp, name), exist_ok=True)
+            open(os.path.join(tmp, name, n + ".jpg"), "wb").write(self.rfile.read(int(self.headers["Content-Length"])))
+            self.send_response(204)
+            self.end_headers()
+
         def do_GET(self):
             kind, _, name = self.path[1:].partition("/")
             if kind not in ("_wait", "_done"):
@@ -128,6 +167,7 @@ def main():
             self.send_response(204)
             self.end_headers()
 
+    http.server.ThreadingHTTPServer.request_queue_size = 128  # many frames arrive at once
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=R))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
 
@@ -151,6 +191,42 @@ def main():
         else:
             im.convert("RGB").save(out, quality=quality, **({"method": 6} if out.endswith(".webp") else {"optimize": True, "progressive": True, "subsampling": 0}))
         return f"{os.path.relpath(out, R)}  {os.path.getsize(out) // 1024} KB"
+
+    def film(shape, theme):
+        name = f"film-{shape}-{theme}"
+        start, length = FILMS[shape]
+        frames = round((length + FADE) * FPS)
+        open(os.path.join(tmp, name + ".html"), "w", encoding="utf-8").write(FILM.format(name=name, shape=shape, theme=theme, start=start, length=length, frames=frames, fps=FPS))
+        prof = tempfile.mkdtemp(prefix="film-")
+        ch = subprocess.Popen([chrome(), "--headless=new", f"--user-data-dir={prof}", "--no-first-run", "--hide-scrollbars", "--enable-gpu", "--ignore-gpu-blocklist", "--force-device-scale-factor=1", "--window-size=1640,1200",
+                               "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows",
+                               "--remote-debugging-port=0", f"http://127.0.0.1:{srv.server_port}/{TMP}/{name}.html?q=0&seed={SEED}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            if not drawn[name].wait(100):
+                raise SystemExit(f"{name}: not finished after 100 s")
+        finally:
+            ch.kill()
+            ch.wait()
+            shutil.rmtree(prof, ignore_errors=True)
+        # the end fades into the beginning, so the loop has no seam
+        out = os.path.join(R, "assets/film", shape + ("-light" if theme == "light" else "") + ".mp4")
+        body = f"split[a][b];[a]trim=end={FADE},setpts=PTS-STARTPTS[head];[b]trim=start={FADE},setpts=PTS-STARTPTS[body];[body][head]xfade=duration={FADE}:offset={length - FADE:.3f}"
+        color = "scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,hqdn3d=1.5:1.5:4:4,format=yuv420p"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", os.path.join(tmp, name, "%04d.jpg"), "-filter_complex", f"[0:v]{color},{body},format=yuv420p[v]", "-map", "[v]", "-an",
+                        "-c:v", "libx264", "-preset", "medium", "-crf", "28", "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", out], check=True)
+        return f"{os.path.relpath(out, R)}  {os.path.getsize(out) // 1024} KB"
+
+    if "films" in want:
+        os.makedirs(os.path.join(R, "assets/film"), exist_ok=True)
+        shapes = [s for s in FILMS if s in want] or list(FILMS)
+        try:
+            with cf.ThreadPoolExecutor(3) as ex:
+                for line in ex.map(lambda j: film(*j), [(s, t) for s in shapes for t in ("dark", "light")]):
+                    print(line, flush=True)
+        finally:
+            srv.shutdown()
+            shutil.rmtree(tmp, ignore_errors=True)
+        return
 
     jobs = []
     if "cards" in want:
