@@ -43,13 +43,13 @@ WORK = [
 
 PLACES = [
     ("Aalborg University", "Since October 2026", "Research intern, remote", "Working out who said what when people in a meeting talk over each other."),
-    ("Victoria University of Wellington", "From December 2026", "Research collaborator, remote", "Genetic programming for job shop scheduling."),
+    ("TU Eindhoven and Victoria University of Wellington", "Since November 2026", "Research collaborator, remote", "Testing whether small language models can match a 7B scheduling solver."),
     ("HEC Lausanne", "May to July 2026", "Research intern, remote", 'Court audio into speaker-attributed notes on an 8&nbsp;GB GPU.'),
     ("IIT Delhi, SURGE", "Summer 2026", "Undergraduate researcher", f'Co-wrote a <a href="{SURVEY}">survey of 68 papers</a> on language models as judges.'),
 ]
 
 SKILLS = [
-    ("Languages", "C++20, Python, TypeScript, SQL"),
+    ("Languages", "Python, C++20, Java, TypeScript, JavaScript, SQL"),
     ("ML", "PyTorch, Transformers, TRL, LoRA, <span class='nb'>scikit-learn</span>, LightGBM, XGBoost"),
     ("RL for LLMs", "REINFORCE, PPO and GRPO from scratch"),
     ("Speech", "Whisper, pyannote, NeMo Sortformer"),
@@ -84,7 +84,7 @@ def build():
     </div>
     <div>
       <p>Third year of a B.Tech in Production and Industrial Engineering at IIT Delhi, graduating in 2028. Research intern at Aalborg University. <b class="q-want">Looking for an ML, software or research internship for summer 2027.</b></p>
-      <p class="q-links"><a class="btn btn-sm" href="{CV}" download>Download CV</a><a href="mailto:{EMAIL}">{EMAIL}</a><a href="{GITHUB}">GitHub</a><a href="{LINKEDIN}">LinkedIn</a></p>
+      <p class="q-links"><a class="btn btn-sm" href="{CV}" download>Download CV</a><a href="mailto:{EMAIL}">{EMAIL}</a><span class="ties">{rounds(play=False)}</span></p>
     </div>
   </div>
   <div class="q-cols">

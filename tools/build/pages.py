@@ -100,7 +100,7 @@ def build():
         "nanoserve is an LLM inference server written from scratch: paged KV cache, continuous batching, a fused Triton attention kernel and INT4/INT8 quantization. 1.65x throughput and 12x lower p99 TTFT over static batching.",
         "nanoserve",
         "An LLM inference server written from scratch, with no vLLM or TGI underneath. Built to find out where serving time actually goes.",
-        [("When", "Jun&ndash;Jul 2026"), ("What", "Self-led project"), ("Stack", "PyTorch, Triton, CUDA"),
+        [("When", "Jun 2026 to now"), ("What", "Self-led project"), ("Stack", "PyTorch, Triton, CUDA"),
          ("Links", f'<a href="{GITHUB}/nanoserve">Code on GitHub</a>')],
         NANOSERVE_BARS, "",
         [

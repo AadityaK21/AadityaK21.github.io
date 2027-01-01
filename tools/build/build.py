@@ -28,7 +28,7 @@ person = {
     "jobTitle": "B.Tech student, Production and Industrial Engineering",
     "affiliation": {"@type": "CollegeOrUniversity", "name": "Indian Institute of Technology Delhi"},
     "alumniOf": {"@type": "CollegeOrUniversity", "name": "Indian Institute of Technology Delhi"},
-    "sameAs": [GITHUB, LINKEDIN, CODEFORCES, ORCID],
+    "sameAs": [u for u in (GITHUB, LINKEDIN, X, CODEFORCES, ORCID) if u],
     "knowsAbout": ["Machine learning systems", "LLM inference", "Reinforcement learning for LLMs", "Speech recognition and diarization", "Signal processing", "Storage engines", "C++", "Python"],
 }
 
@@ -101,7 +101,7 @@ index = head(
           <p class="actions">
             <a class="btn" href="#work">See my work</a>
             <a class="btn btn-line" href="/quick/" title="Everything on one page, no animation">Quick view<span class="if-wide">, no animation</span></a>
-            <span class="pair"><a class="link" href="mailto:{EMAIL}">Email me</a><a class="link" href="{CV}" download>Download CV</a></span>
+            <span class="ties"><a class="link" href="mailto:{EMAIL}">Email me</a>{tie("cv", '<span class="if-wide">Download </span>CV')}{rounds()}</span>
           </p>
         </div>
       </div>
@@ -127,7 +127,7 @@ index = head(
       </div>
     </div>
 """ + chapter(
-    "nanoserve", "nanoserve", "nanoserve", "LLM inference server. PyTorch, Triton, CUDA. June to July 2026.",
+    "nanoserve", "nanoserve", "nanoserve", "LLM inference server. PyTorch, Triton, CUDA. June 2026 to now.",
     "An inference server for language models, written from scratch with no vLLM or TGI underneath. It answers many people at once on one laptop GPU by never leaving a finished slot empty.",
     [stat("nano-throughput", "the tokens per second of static batching"), stat("nano-ttft", "shorter wait for the slowest 1% of first tokens"), stat("nano-tests", "tests")],
     [("Code", GITHUB + "/nanoserve")],
@@ -183,9 +183,10 @@ index = head(
     [("Code", GITHUB + "/GRPO_advanced_benchmark")],
     status="In progress", nxt="the pipeline is built and tested; the full benchmark runs come next.",
 ) + entry(
-    "Victoria University of Wellington", "Research collaborator (remote), with Dr. Fangfang Zhang", "From December 2026",
-    "Genetic programming for dynamic flexible job shop scheduling.",
-    status="Starting",
+    "TU Eindhoven and Victoria University of Wellington", "Research collaborator (remote), with Dr. Yaoxin Wu, Xia Jiang and Dr. Fangfang Zhang", "Since November 2026",
+    "Language models that solve scheduling problems. For Eindhoven I built the training and evaluation pipeline that tests whether 0.5B and 1.5B models can match a 7B scheduling solver. For Wellington I linked Python language models to the lab&rsquo;s Java simulator with bit-identical results, and reproduced its published baseline in all six scenarios, 180 runs in total.",
+    "LoRA, GRPO, distillation, beam search. Python and Java.",
+    status="In progress",
 ) + f"""
     </div>
   </section>
@@ -257,13 +258,13 @@ index = head(
         <p class="by" data-lastpush="AadityaK21" hidden>Last pushed to <a href="{GITHUB}">GitHub</a>, <span data-ago></span></p>
       </div>
       <dl class="facts">
-        <div><dt>Languages</dt><dd>C++20, Python, TypeScript, SQL</dd></div>
+        <div><dt>Languages</dt><dd>Python, C++20, Java, TypeScript, JavaScript, SQL</dd></div>
         <div><dt>Machine learning</dt><dd>PyTorch, Hugging Face Transformers and TRL, LoRA, scikit-learn, LightGBM, XGBoost, Optuna</dd></div>
         <div><dt>RL for language models</dt><dd>REINFORCE, PPO and GRPO, written from scratch</dd></div>
         <div><dt>Speech</dt><dd>Whisper, pyannote, NeMo Sortformer, MeetEval</dd></div>
         <div><dt>GPU and inference</dt><dd>CUDA, Triton, INT4 and INT8 quantization</dd></div>
-        <div><dt>Web and backend</dt><dd>Next.js, React, PostgreSQL</dd></div>
-        <div><dt>Tools</dt><dd>Git, Docker, CMake, ASan, UBSan, TSan</dd></div>
+        <div><dt>Web and backend</dt><dd>Next.js, React, Node.js, PostgreSQL, Prisma</dd></div>
+        <div><dt>Tools</dt><dd>Git, GitHub Actions, Linux, Docker, CMake, pytest, ASan, UBSan, TSan</dd></div>
       </dl>
     </div>
     <div class="wrap" id="recognition">
@@ -286,15 +287,15 @@ index = head(
       <div class="contact-row">
         <p class="actions">
           <button class="btn" type="button" data-copy="{EMAIL}"><span aria-live="polite">Copy email</span></button>
-          <a class="btn btn-line" href="{CV}" download>Download CV</a>
+          {tie("cv", "Download CV")}
         </p>
-        <p class="elsewhere"><a href="{GITHUB}">GitHub</a><a href="{LINKEDIN}">LinkedIn</a><a href="{CODEFORCES}">Codeforces</a><a href="{ORCID}">ORCID</a></p>
+        <p class="ties ties-big">{tie("bird", "Twitter")}{tie("in", "LinkedIn")}{tie("git", "GitHub")}<span class="elsewhere"><a href="{CODEFORCES}">Codeforces</a><a href="{ORCID}">ORCID</a></span></p>
       </div>
     </div>
   </section>
 {sources.slips()}
 </main>
-""" + footer()
+""" + footer(home=True)
 
 write("index.html", index)
 
@@ -306,6 +307,6 @@ for path, html in notes.build_notes():
     write(path, html)
 
 urls = ["/", "/quick/", "/work/nanoserve/", "/work/sextant/", "/work/legal-audio/", "/work/company-hub/", "/work/st-bemd/", "/notes/"] + [f"/notes/{n['slug']}/" for n in notes.NOTES]
-sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>2026-12-29</lastmod></url>\n" for u in urls) + "</urlset>\n"
+sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>2027-01-01</lastmod></url>\n" for u in urls) + "</urlset>\n"
 write("sitemap.xml", sm)
 print("sitemap", len(urls))
