@@ -1,11 +1,9 @@
-import os
-
 SITE = "https://aadityakumawat.me"
 EMAIL = "aaditya@aadityakumawat.me"
 EMAIL2 = "aaditya.kumawat21@gmail.com"
 GITHUB = "https://github.com/AadityaK21"
 LINKEDIN = "https://www.linkedin.com/in/aaditya-kumawat-9588012b2/"
-X_HANDLE = os.environ.get("X_HANDLE", "")  # the Twitter (X) name without the @; while it is empty the bird stays off the site
+X_HANDLE = "aadityak_06"  # the Twitter (X) name without the @; while it is empty the bird stays off the site
 X = f"https://x.com/{X_HANDLE}" if X_HANDLE else ""
 CODEFORCES = "https://codeforces.com/profile/codeleon"
 ORCID = "https://orcid.org/0009-0001-2877-2219"
